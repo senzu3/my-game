@@ -121,6 +121,27 @@
   .note { font-size: 13px; color: var(--sub); margin-top: 8px; line-height: 1.6; }
   .danger { color: var(--bad); border-color: var(--bad) !important; }
 
+  /* スタンプ */
+  .stamp-pop { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -50%) scale(2.4) rotate(-20deg); font-size: 64px; opacity: 0; pointer-events: none; z-index: 11; text-align: center; }
+  .stamp-pop.on { animation: stamp .9s ease-out forwards; }
+  .stamp-pop small { display: block; font-size: 18px; font-weight: bold; color: var(--bad); }
+  @keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(-20deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); } 75% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(.9) rotate(-8deg); } }
+  .stamp-card { background: var(--card); border-radius: 18px; box-shadow: 0 3px 0 var(--line); padding: 14px; }
+  .stamp-card h3 { margin: 0 0 10px; text-align: center; font-size: 18px; }
+  .stamp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .stamp-cell { aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--line); display: flex; align-items: center; justify-content: center; font-size: 15px; color: #cfc4b3; font-weight: bold; }
+  .stamp-cell.on { border: 2px solid #f1b3c8; background: #fff0f5; font-size: 30px; transform: rotate(-8deg); }
+  .stamp-cell.new { animation: stamp-in .5s ease-out; }
+  @keyframes stamp-in { from { transform: scale(2) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+  .stamp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; text-align: center; }
+  .stamp-stats div { background: var(--card); border-radius: 14px; padding: 10px 4px; font-size: 13px; color: var(--sub); box-shadow: 0 2px 0 var(--line); }
+  .stamp-stats b { display: block; font-size: 26px; color: var(--ink); }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0; text-align: center; font-size: 13px; color: var(--sub); }
+  .week span { display: block; width: 36px; height: 36px; margin: 4px auto 0; border-radius: 50%; border: 2px solid var(--line); line-height: 32px; font-size: 18px; background: var(--card); }
+  .week .on span { background: #ffe1ec; border-color: #f1b3c8; }
+  .week .today { color: var(--ink); font-weight: bold; }
+  .done-cards { text-align: center; font-size: 28px; letter-spacing: 4px; word-break: break-all; }
+  .result-stamp { font-size: 20px; margin: 8px 0; }
   .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.8); background: rgba(255,255,255,.96); border-radius: 24px; padding: 20px 28px; font-size: 26px; font-weight: bold; box-shadow: 0 8px 30px rgba(0,0,0,.15); opacity: 0; pointer-events: none; transition: all .25s; text-align: center; z-index: 10; }
   .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   rt { font-size: .5em; font-weight: normal; letter-spacing: 0; }
@@ -140,6 +161,7 @@
   <div class="medals" id="medals"></div>
   <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>{今日|きょう}の 10{問|もん}<span class="small" id="daily-sub"></span></span></button>
   <button class="big-btn" id="btn-free"><span class="emoji">✏️</span><span>{自由|じゆう} {練習|れんしゅう}<span class="small">{学年|がくねん}と {読|よ}み・{書|か}きを {選|えら}ぶ</span></span></button>
+  <button class="big-btn" id="btn-stamp"><span class="emoji">💮</span><span>スタンプカード<span class="small" id="stamp-sub"></span></span></button>
   <button class="big-btn" id="btn-zukan"><span class="emoji">📖</span><span>{漢字|かんじ} {図鑑|ずかん}<span class="small" id="zukan-sub"></span></span></button>
   <div class="credit">
     {筆順|ひつじゅん}データ：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（© Ulrich Apel, CC BY-SA 3.0）<br>
@@ -176,6 +198,7 @@
     <div id="result-title" style="font-size:28px;font-weight:bold"></div>
     <div class="score" id="result-score"></div>
     <div class="result-list" id="result-list"></div>
+    <div class="result-stamp" id="result-stamp"></div>
     <div class="newly" id="result-new"></div>
   </div>
   <button class="big-btn" id="result-home"><span class="emoji">🏠</span><span>ホームへ</span></button>
@@ -202,6 +225,20 @@
   </div>
 </section>
 
+<!-- スタンプカード -->
+<section class="screen" id="stamps">
+  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">スタンプカード</div><span style="width:44px"></span></div>
+  <div class="stamp-stats">
+    <div>{今日|きょう}<b id="st-today">0</b>{個|こ}</div>
+    <div>{連続|れんぞく}<b id="st-streak">0</b>{日|にち}</div>
+    <div>{集|あつ}めた カード<b id="st-cards">0</b>{枚|まい}</div>
+  </div>
+  <div class="stamp-card"><h3 id="st-title"></h3><div class="stamp-grid" id="st-grid"></div></div>
+  <div class="week" id="st-week"></div>
+  <div class="note" style="text-align:center">1{問|もん} {解|と}くと スタンプが 1{個|こ} もらえるよ。<br>{毎日|まいにち} つづけて カードを いっぱいに しよう！</div>
+  <div class="done-cards" id="st-done"></div>
+</section>
+
 <!-- せってい -->
 <section class="screen" id="settings">
   <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{設定|せってい}</div><span style="width:44px"></span></div>
@@ -215,6 +252,7 @@
 </section>
 
 <div class="toast" id="toast"></div>
+<div class="stamp-pop" id="stamp-pop"></div>
 
 <script>
 'use strict';
@@ -241,10 +279,11 @@ const TODAY = dayNum(todayStr());
 
 // ---- きろく ----
 function defaultState() {
-  return { v: 1, grade: 3, sound: true, cards: {}, daily: null, medals: [], lastDailyDone: null };
+  return { v: 1, grade: 3, sound: true, cards: {}, daily: null, medals: [], lastDailyDone: null, stamps: { total: 0, days: {} } };
 }
 let state = defaultState();
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
+if (!state.stamps) state.stamps = { total: 0, days: {} };   // まえの きろくには スタンプが ない
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 // cards['水|r'] = { box, due, wrong, n }  r=よみ w=かき
 
@@ -358,11 +397,14 @@ function goHome() {
   const total = grades.reduce((a, g) => a + BY_GRADE[g].length, 0);
   const mastered = grades.reduce((a, g) => a + BY_GRADE[g].filter(e => isMastered(e.k)).length, 0);
   setF($('zukan-sub'), `{覚|おぼ}えた {漢字|かんじ} ${mastered} / ${total}`);
+  const left = CARD_SIZE - (state.stamps.total % CARD_SIZE);
+  setF($('stamp-sub'), `あと ${left}{個|こ}で カードが いっぱい ／ {連続|れんぞく} ${streak()}{日|にち}`);
   updateSoundButtons();
   show('home');
 }
 $('btn-zukan').addEventListener('click', () => openZukan(Math.min(state.grade, availableGrades().slice(-1)[0] || 1)));
 $('btn-free').addEventListener('click', openFree);
+$('btn-stamp').addEventListener('click', openStamps);
 $('to-settings').addEventListener('click', openSettings);
 $('result-home').addEventListener('click', goHome);
 
@@ -568,7 +610,9 @@ function finishQuestion(result) {
     : result === 'hint' ? 'できたね！ {次|つぎ}は ヒントなしで' : `{答|こた}えは「${cur.s.y}」`);
   const newly = grade(cur.it.k, cur.it.m, result);
   quiz.results.push({ k: cur.it.k, m: cur.it.m, r: result, newly });
-  if (newly) setTimeout(() => toast(`📖「${cur.it.k}」を {覚|おぼ}えた！`, 1800), 400);
+  const st = addStamp();
+  if (st.cardDone) setTimeout(() => toast('🎉 スタンプカードが いっぱいに なった！', 2200), 900);
+  else if (newly) setTimeout(() => toast(`📖「${cur.it.k}」を {覚|おぼ}えた！`, 1800), 900);
   speak(spoken(cur.s));
   quiz.pos++;
   if (quiz.kind === 'daily') { state.daily.pos = quiz.pos; state.daily.results = quiz.results; save(); }
@@ -589,12 +633,64 @@ function showResult() {
   $('result-list').innerHTML = rs.map(r => `<span class="${r.r === 'ng' ? 'ng' : 'ok'}">${esc(r.k)}</span>`).join('');
   const newly = rs.filter(r => r.newly).map(r => r.k);
   setF($('result-new'), newly.length ? `📖 {図鑑|ずかん}に {増|ふ}えた：${newly.join(' ')}` : '');
+  setF($('result-stamp'), `💮 スタンプ ＋${rs.length}{個|こ}（{連続|れんぞく} ${streak()}{日|にち}）`);
   if (quiz.kind === 'daily') {
     state.lastDailyDone = TODAY; state.daily = null; save();
   }
   checkMedals();
   show('result');
   speak(okN === rs.length ? 'ぜんもん せいかい！ すごい！' : 'おつかれさま！');
+}
+
+// ===== スタンプカード =====
+// 1問 とくごとに 1こ。20こで カードが いっぱいに なり、つぎの カードへ。
+const CARD_SIZE = 20;
+const STAMP_ICONS = ['🌸', '⭐', '🍎', '🐱', '🚀', '🌈', '🍙', '🐶', '🎵', '🦋', '🍓', '🐼'];
+const iconOfCard = i => STAMP_ICONS[i % STAMP_ICONS.length];
+function addStamp() {
+  const st = state.stamps;
+  st.total++;
+  st.days[TODAY] = (st.days[TODAY] || 0) + 1;
+  save();
+  const icon = iconOfCard(Math.floor((st.total - 1) / CARD_SIZE));
+  const pop = $('stamp-pop');
+  pop.innerHTML = `${icon}<small>${st.total % CARD_SIZE || CARD_SIZE} / ${CARD_SIZE}</small>`;
+  pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  return { cardDone: st.total % CARD_SIZE === 0, icon };
+}
+// きょう（まだなら きのう）から さかのぼって、スタンプが ある日が なん日 つづいているか
+function streak() {
+  const days = state.stamps.days;
+  let d = days[TODAY] ? TODAY : TODAY - 1, n = 0;
+  while (days[d]) { n++; d--; }
+  return n;
+}
+function openStamps() {
+  const st = state.stamps;
+  const full = Math.floor(st.total / CARD_SIZE);
+  const onCard = st.total % CARD_SIZE;
+  const icon = iconOfCard(full);
+  $('st-today').textContent = st.days[TODAY] || 0;
+  $('st-streak').textContent = streak();
+  $('st-cards').textContent = full;
+  setF($('st-title'), `${full + 1}{枚目|まいめ}の カード（${onCard} / ${CARD_SIZE}）`);
+  const grid = $('st-grid'); grid.innerHTML = '';
+  for (let i = 0; i < CARD_SIZE; i++) {
+    const c = document.createElement('div');
+    c.className = 'stamp-cell' + (i < onCard ? ' on' : '') + (i === onCard - 1 ? ' new' : '');
+    c.textContent = i < onCard ? icon : i + 1;
+    grid.appendChild(c);
+  }
+  // さいきんの 7日
+  const WD = ['{日|にち}', '{月|げつ}', '{火|か}', '{水|すい}', '{木|もく}', '{金|きん}', '{土|ど}'];
+  const week = $('st-week'); week.innerHTML = '';
+  for (let d = TODAY - 6; d <= TODAY; d++) {
+    const n = st.days[d] || 0;
+    const wd = WD[new Date(d * 86400000).getUTCDay()];
+    week.insertAdjacentHTML('beforeend', `<div class="${n ? 'on' : ''} ${d === TODAY ? 'today' : ''}">${furi(d === TODAY ? '{今日|きょう}' : wd)}<span>${n ? '💮' : ''}</span></div>`);
+  }
+  $('st-done').textContent = Array.from({ length: full }, (_, i) => iconOfCard(i)).join('');
+  show('stamps');
 }
 
 // ===== かき：1画ずつ はんてい =====
