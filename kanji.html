@@ -123,49 +123,51 @@
 
   .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.8); background: rgba(255,255,255,.96); border-radius: 24px; padding: 20px 28px; font-size: 26px; font-weight: bold; box-shadow: 0 8px 30px rgba(0,0,0,.15); opacity: 0; pointer-events: none; transition: all .25s; text-align: center; z-index: 10; }
   .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  rt { font-size: .5em; font-weight: normal; letter-spacing: 0; }
+  ruby { ruby-position: over; }
   .loading { text-align: center; margin-top: 40%; color: var(--sub); font-size: 20px; }
 </style>
 </head>
 <body>
 
-<div class="loading" id="loading">よみこみちゅう…</div>
+<div class="loading" id="loading">{読|よ}み{込|こ}み{中|ちゅう}…</div>
 
 <!-- ホーム -->
 <section class="screen" id="home">
   <div class="bar"><span style="flex:1"></span><button class="icon-btn sound-btn" aria-label="おと">🔊</button><button class="icon-btn" id="to-settings" aria-label="せってい">⚙️</button></div>
-  <h1 class="logo">かんじの へや</h1>
+  <h1 class="logo">{漢字|かんじ}の{部屋|へや}</h1>
   <div class="logo-sub" id="home-grade"></div>
   <div class="medals" id="medals"></div>
-  <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>きょうの 10もん<span class="small" id="daily-sub"></span></span></button>
-  <button class="big-btn" id="btn-free"><span class="emoji">✏️</span><span>じゆう れんしゅう<span class="small">がくねんと よみ・かきを えらぶ</span></span></button>
-  <button class="big-btn" id="btn-zukan"><span class="emoji">📖</span><span>かんじ ずかん<span class="small" id="zukan-sub"></span></span></button>
+  <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>{今日|きょう}の 10{問|もん}<span class="small" id="daily-sub"></span></span></button>
+  <button class="big-btn" id="btn-free"><span class="emoji">✏️</span><span>{自由|じゆう} {練習|れんしゅう}<span class="small">{学年|がくねん}と {読|よ}み・{書|か}きを {選|えら}ぶ</span></span></button>
+  <button class="big-btn" id="btn-zukan"><span class="emoji">📖</span><span>{漢字|かんじ} {図鑑|ずかん}<span class="small" id="zukan-sub"></span></span></button>
   <div class="credit">
-    ひつじゅんデータ：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（© Ulrich Apel, CC BY-SA 3.0）<br>
-    よみ：常用漢字表（文化庁）／ がくねん：学年別漢字配当表（文部科学省）
+    {筆順|ひつじゅん}データ：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（© Ulrich Apel, CC BY-SA 3.0）<br>
+    {読|よ}み：常用漢字表（文化庁）／ {学年|がくねん}：学年別漢字配当表（文部科学省）
   </div>
 </section>
 
 <!-- じゆうれんしゅう -->
 <section class="screen" id="free">
-  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">じゆう れんしゅう</div><span style="width:44px"></span></div>
-  <div class="setting"><h3>がくねん</h3><div class="seg" id="free-grade"></div></div>
-  <div class="setting"><h3>なにを する？</h3><div class="seg" id="free-mode">
-    <button data-mode="r" class="on">よみ</button><button data-mode="w">かき</button><button data-mode="rw">りょうほう</button>
+  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{自由|じゆう} {練習|れんしゅう}</div><span style="width:44px"></span></div>
+  <div class="setting"><h3>{学年|がくねん}</h3><div class="seg" id="free-grade"></div></div>
+  <div class="setting"><h3>{何|なに}を する？</h3><div class="seg" id="free-mode">
+    <button data-mode="r" class="on">{読|よ}み</button><button data-mode="w">{書|か}き</button><button data-mode="rw">{両方|りょうほう}</button>
   </div></div>
-  <div class="setting"><h3>どの かんじ？</h3><div class="seg" id="free-pick">
-    <button data-pick="weak" class="on">まだの かんじ</button><button data-pick="all">ぜんぶから</button>
+  <div class="setting"><h3>どの {漢字|かんじ}？</h3><div class="seg" id="free-pick">
+    <button data-pick="weak" class="on">まだの {漢字|かんじ}</button><button data-pick="all">{全部|ぜんぶ}から</button>
   </div></div>
-  <button class="big-btn main" id="free-start"><span class="emoji">▶️</span><span>はじめる<span class="small">10もん</span></span></button>
+  <button class="big-btn main" id="free-start"><span class="emoji">▶️</span><span>{始|はじ}める<span class="small">10{問|もん}</span></span></button>
 </section>
 
 <!-- もんだい -->
 <section class="screen" id="quiz">
   <div class="bar"><button class="icon-btn" id="quiz-quit" aria-label="やめる">✕</button><div class="progress"><div id="quiz-progress"></div></div><button class="icon-btn sound-btn" aria-label="おと">🔊</button></div>
-  <div class="qhead"><span class="tag" id="quiz-tag"></span><span class="tag new" id="quiz-new" style="display:none">あたらしい</span></div>
+  <div class="qhead"><span class="tag" id="quiz-tag"></span><span class="tag new" id="quiz-new" style="display:none">{新|あたら}しい</span></div>
   <div class="sentence" id="quiz-sentence"></div>
   <div id="quiz-body"></div>
   <div class="feedback" id="quiz-feedback"></div>
-  <button class="next-btn" id="quiz-next">つぎへ ▶</button>
+  <button class="next-btn" id="quiz-next">{次|つぎ}へ ▶</button>
 </section>
 
 <!-- けっか -->
@@ -181,7 +183,7 @@
 
 <!-- ずかん -->
 <section class="screen" id="zukan">
-  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">かんじ ずかん</div><span style="width:44px"></span></div>
+  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{漢字|かんじ} {図鑑|ずかん}</div><span style="width:44px"></span></div>
   <div class="tabs" id="zukan-tabs"></div>
   <div class="zukan-info" id="zukan-info"></div>
   <div class="grid" id="zukan-grid"></div>
@@ -192,23 +194,23 @@
   <div class="bar"><button class="icon-btn" id="detail-back" aria-label="もどる">←</button><div class="title" id="detail-title"></div><span style="width:44px"></span></div>
   <div class="detail">
     <div class="pad-wrap"><svg class="pad" id="detail-pad" viewBox="0 0 109 109"></svg></div>
-    <div class="tools"><button class="tool" id="detail-anim">▶ かきじゅん</button></div>
+    <div class="tools"><button class="tool" id="detail-anim">▶ {書|か}き{順|じゅん}</button></div>
     <div class="meter" id="detail-meter"></div>
     <div class="yomi" id="detail-yomi"></div>
     <div class="ex" id="detail-ex"></div>
-    <button class="big-btn main" id="detail-practice" style="margin-top:14px"><span class="emoji">✏️</span><span>この かんじを れんしゅう</span></button>
+    <button class="big-btn main" id="detail-practice" style="margin-top:14px"><span class="emoji">✏️</span><span>この {漢字|かんじ}を {練習|れんしゅう}</span></button>
   </div>
 </section>
 
 <!-- せってい -->
 <section class="screen" id="settings">
-  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">せってい</div><span style="width:44px"></span></div>
-  <div class="setting"><h3>いま なんねんせい？</h3><div class="seg" id="set-grade"></div>
-    <div class="note">きょうの10もんには、この がくねんまでの かんじが でます。<br>あたらしい かんじは この がくねんから じゅんばんに でます。</div></div>
-  <div class="setting"><h3>よみあげ</h3><div class="seg" id="set-sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
-  <div class="setting"><h3>おうちの ひとへ</h3>
-    <div class="note">きろくは この たんまつの ブラウザに ほぞんされます。<br>例文の チェックは <a href="kanji/review.html">例文チェック</a> の ページで できます。</div>
-    <div class="seg" style="margin-top:10px"><button id="reset" class="danger">きろくを ぜんぶ けす</button></div>
+  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{設定|せってい}</div><span style="width:44px"></span></div>
+  <div class="setting"><h3>{今|いま} {何年生|なんねんせい}？</h3><div class="seg" id="set-grade"></div>
+    <div class="note">{今日|きょう}の10{問|もん}には、この {学年|がくねん}までの {漢字|かんじ}が {出|で}ます。<br>{新|あたら}しい {漢字|かんじ}は この {学年|がくねん}から {順番|じゅんばん}に {出|で}ます。</div></div>
+  <div class="setting"><h3>{読|よ}み{上|あ}げ</h3><div class="seg" id="set-sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
+  <div class="setting"><h3>おうちの {人|ひと}へ</h3>
+    <div class="note">{記録|きろく}は この {端末|たんまつ}の ブラウザに {保存|ほぞん}されます。<br>例文の チェックは <a href="kanji/review.html">例文チェック</a> の ページで できます。</div>
+    <div class="seg" style="margin-top:10px"><button id="reset" class="danger">{記録|きろく}を {全部|ぜんぶ} {消|け}す</button></div>
   </div>
 </section>
 
@@ -225,7 +227,7 @@ const MAX_GRADE = 6;
 const DAILY_SIZE = 10;
 const INTERVALS = [0, 1, 3, 7, 14, 30];   // 箱 n に上がったら n日あとに また出す
 const MASTER_BOX = 3;                    // よみ・かき とも この箱に上がったら「おぼえた」
-const GRADE_NAMES = ['', '1ねん', '2ねん', '3ねん', '4ねん', '5ねん', '6ねん'];
+const GRADE_NAMES = ['', '1{年|ねん}', '2{年|ねん}', '3{年|ねん}', '4{年|ねん}', '5{年|ねん}', '6{年|ねん}'];   // {漢字|よみ} は ふりがなつきで 出る
 
 // ---- 日付（?today=2026-11-20 で ためせる）----
 const params = new URLSearchParams(location.search);
@@ -313,33 +315,49 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 function toast(text, ms = 1400) {
-  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  const t = $('toast'); setF(t, text); t.classList.add('on');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), ms);
 }
 document.querySelectorAll('.back-home').forEach(b => b.addEventListener('click', goHome));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 「{漢字|かんじ}」を ふりがなつきの HTML にする
+const furi = s => esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const setF = (el, s) => { el.innerHTML = furi(s); };
+const plain = s => String(s).replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');   // ふりがなを とった 文字だけ
+// HTML に 書いた「{漢字|かんじ}」も ふりがなに する
+(function furiStatic() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.includes('{')) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    if (n.parentNode.closest('script,style')) continue;
+    const span = document.createElement('span');
+    span.innerHTML = furi(n.nodeValue);
+    n.replaceWith(...span.childNodes);
+  }
+})();
 
 // ===== ホーム =====
 function goHome() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   const grades = availableGrades();
-  $('home-grade').textContent = `${GRADE_NAMES[state.grade]}せい`;
+  setF($('home-grade'), `${GRADE_NAMES[state.grade]}{生|せい}`);
   checkMedals();
   $('medals').textContent = state.medals.map(g => '🏅').join('');
-  $('medals').title = state.medals.map(g => GRADE_NAMES[g]).join('・');
+  $('medals').title = state.medals.map(g => plain(GRADE_NAMES[g])).join('・');
   const doneToday = state.lastDailyDone === TODAY;
   const btn = $('btn-daily');
   btn.classList.toggle('done', doneToday);
   btn.classList.toggle('main', !doneToday);
   const due = dueCards().length;
-  $('daily-sub').textContent = doneToday ? 'きょうは おわり！ あしたも がんばろう'
-    : state.daily && state.daily.day === TODAY ? `つづきから（${state.daily.pos} / ${state.daily.items.length}）`
-    : due ? `ふくしゅう ${Math.min(due, DAILY_SIZE)}もん ＋ あたらしい かんじ` : 'あたらしい かんじに ちょうせん';
+  setF($('daily-sub'), doneToday ? '{今日|きょう}は {終|お}わり！ {明日|あした}も がんばろう'
+    : state.daily && state.daily.day === TODAY ? `{続|つづ}きから（${state.daily.pos} / ${state.daily.items.length}）`
+    : due ? `{復習|ふくしゅう} ${Math.min(due, DAILY_SIZE)}{問|もん} ＋ {新|あたら}しい {漢字|かんじ}` : '{新|あたら}しい {漢字|かんじ}に ちょうせん');
   const total = grades.reduce((a, g) => a + BY_GRADE[g].length, 0);
   const mastered = grades.reduce((a, g) => a + BY_GRADE[g].filter(e => isMastered(e.k)).length, 0);
-  $('zukan-sub').textContent = `おぼえた かんじ ${mastered} / ${total}`;
+  setF($('zukan-sub'), `{覚|おぼ}えた {漢字|かんじ} ${mastered} / ${total}`);
   updateSoundButtons();
   show('home');
 }
@@ -352,7 +370,7 @@ function checkMedals() {
   for (const g of availableGrades()) {
     if (!state.medals.includes(g) && BY_GRADE[g].every(e => isMastered(e.k))) {
       state.medals.push(g); state.medals.sort(); save();
-      toast(`🏅 ${GRADE_NAMES[g]}の かんじを ぜんぶ おぼえた！`, 2600);
+      toast(`🏅 ${GRADE_NAMES[g]}の {漢字|かんじ}を {全部|ぜんぶ} {覚|おぼ}えた！`, 2600);
     }
   }
 }
@@ -394,12 +412,12 @@ function buildDaily() {
   return shuffle(items);
 }
 $('btn-daily').addEventListener('click', () => {
-  if (state.lastDailyDone === TODAY) { toast('きょうは もう おわったよ！ じゆう れんしゅうも できるよ'); return; }
+  if (state.lastDailyDone === TODAY) { toast('{今日|きょう}は もう {終|お}わったよ！ {自由|じゆう} {練習|れんしゅう}も できるよ'); return; }
   if (!state.daily || state.daily.day !== TODAY) {
     state.daily = { day: TODAY, items: buildDaily(), pos: 0, results: [] };
     save();
   }
-  if (!state.daily.items.length) { toast('かんじデータが ありません'); return; }
+  if (!state.daily.items.length) { toast('{漢字|かんじ}データが ありません'); return; }
   startQuiz({ kind: 'daily', items: state.daily.items, pos: state.daily.pos, results: state.daily.results });
 });
 
@@ -411,7 +429,7 @@ function openFree() {
   const seg = $('free-grade'); seg.innerHTML = '';
   for (let g = 1; g <= MAX_GRADE; g++) {
     const b = document.createElement('button');
-    b.textContent = GRADE_NAMES[g]; b.disabled = !BY_GRADE[g];
+    setF(b, GRADE_NAMES[g]); b.disabled = !BY_GRADE[g];
     b.classList.toggle('on', g === freeOpt.grade);
     b.addEventListener('click', () => { freeOpt.grade = g; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     seg.appendChild(b);
@@ -463,7 +481,7 @@ function renderQuestion() {
   quiz.cur = { it, e, s, answered: false };
   $('quiz-progress').style.width = (quiz.pos / quiz.items.length * 100) + '%';
   $('quiz-tag').className = 'tag ' + it.m;
-  $('quiz-tag').textContent = it.m === 'r' ? 'よみ' : 'かき';
+  setF($('quiz-tag'), it.m === 'r' ? '{読|よ}み' : '{書|か}き');
   $('quiz-new').style.display = it.isNew ? '' : 'none';
   $('quiz-feedback').textContent = ''; $('quiz-feedback').className = 'feedback';
   $('quiz-next').classList.remove('on');
@@ -546,15 +564,15 @@ function finishQuestion(result) {
   const cur = quiz.cur;
   const fb = $('quiz-feedback');
   fb.className = 'feedback ' + (result === 'ng' ? 'ng' : 'ok');
-  fb.textContent = result === 'ok' ? pick(['せいかい！', 'すごい！', 'やったね！', 'ばっちり！'])
-    : result === 'hint' ? 'できたね！ つぎは ヒントなしで' : `こたえは「${cur.s.y}」`;
+  fb.innerHTML = furi(result === 'ok' ? pick(['{正解|せいかい}！', 'すごい！', 'やったね！', 'ばっちり！'])
+    : result === 'hint' ? 'できたね！ {次|つぎ}は ヒントなしで' : `{答|こた}えは「${cur.s.y}」`);
   const newly = grade(cur.it.k, cur.it.m, result);
   quiz.results.push({ k: cur.it.k, m: cur.it.m, r: result, newly });
-  if (newly) setTimeout(() => toast(`📖「${cur.it.k}」を おぼえた！`, 1800), 400);
+  if (newly) setTimeout(() => toast(`📖「${cur.it.k}」を {覚|おぼ}えた！`, 1800), 400);
   speak(spoken(cur.s));
   quiz.pos++;
   if (quiz.kind === 'daily') { state.daily.pos = quiz.pos; state.daily.results = quiz.results; save(); }
-  $('quiz-next').textContent = quiz.pos >= quiz.items.length ? 'けっかを みる ▶' : 'つぎへ ▶';
+  setF($('quiz-next'), quiz.pos >= quiz.items.length ? '{結果|けっか}を {見|み}る ▶' : '{次|つぎ}へ ▶');
   $('quiz-next').classList.add('on');
 }
 function nextQuestion() {
@@ -566,11 +584,11 @@ function nextQuestion() {
 function showResult() {
   const rs = quiz.results;
   const okN = rs.filter(r => r.r !== 'ng').length;
-  $('result-title').textContent = quiz.kind === 'daily' ? 'きょうの 10もん おわり！' : 'れんしゅう おわり！';
+  setF($('result-title'), quiz.kind === 'daily' ? '{今日|きょう}の 10{問|もん} {終|お}わり！' : '{練習|れんしゅう} {終|お}わり！');
   $('result-score').textContent = `${okN} / ${rs.length}`;
   $('result-list').innerHTML = rs.map(r => `<span class="${r.r === 'ng' ? 'ng' : 'ok'}">${esc(r.k)}</span>`).join('');
   const newly = rs.filter(r => r.newly).map(r => r.k);
-  $('result-new').textContent = newly.length ? `📖 ずかんに ふえた：${newly.join(' ')}` : '';
+  setF($('result-new'), newly.length ? `📖 {図鑑|ずかん}に {増|ふ}えた：${newly.join(' ')}` : '');
   if (quiz.kind === 'daily') {
     state.lastDailyDone = TODAY; state.daily = null; save();
   }
@@ -737,7 +755,7 @@ const pad = {
     c.setAttribute('class', 'startdot'); c.setAttribute('cx', p0[0]); c.setAttribute('cy', p0[1]); c.setAttribute('r', 3.5);
     this.layer.appendChild(c);
   },
-  updateCount() { if (this.countEl) this.countEl.textContent = `${this.idx} / ${this.e.strokes.length} かく`; },
+  updateCount() { if (this.countEl) setF(this.countEl, `${this.idx} / ${this.e.strokes.length} {画|かく}`); },
   animate(onEnd) {
     // かきじゅんを 1画ずつ うごかして 見せる
     this.stop();
@@ -764,17 +782,17 @@ function renderWriting(e, s, it) {
   const body = $('quiz-body');
   body.innerHTML = `<div class="pad-wrap"><svg class="pad" viewBox="0 0 109 109"></svg></div>
     <div class="strokecount"></div>
-    <div class="tools"><button class="tool" data-a="hint">💡 ヒント</button><button class="tool" data-a="model">👀 おてほん</button><button class="tool" data-a="giveup">🏳️ わからない</button></div>`;
+    <div class="tools"><button class="tool" data-a="hint">💡 ヒント</button><button class="tool" data-a="model">${furi('👀 お{手本|てほん}')}</button><button class="tool" data-a="giveup">🏳️ わからない</button></div>`;
   const svg = body.querySelector('svg');
   const first = !(card(e.k, 'w')?.box > 0) && !(card(e.k, 'w')?.n > 0);
   // 1回目は うすい おてほんを なぞる（れんしゅう）。2回目は 白紙に かく（こちらだけ ずかんの きろくに なる）
-  body.insertAdjacentHTML('afterbegin', '<div class="steps"><span data-p="trace">① なぞる</span><span>→</span><span data-p="blank">② 見ないで かく</span></div>');
+  body.insertAdjacentHTML('afterbegin', `<div class="steps"><span data-p="trace">① なぞる</span><span>→</span><span data-p="blank">${furi('② {見|み}ないで {書|か}く')}</span></div>`);
   let phase = 'trace';
   const showPhase = () => body.querySelectorAll('.steps [data-p]').forEach(x => x.classList.toggle('on', x.dataset.p === phase));
-  const say = (text, cls = '') => { const fb = $('quiz-feedback'); fb.className = 'feedback ' + cls; fb.textContent = text; };
+  const say = (text, cls = '') => { const fb = $('quiz-feedback'); fb.className = 'feedback ' + cls; fb.innerHTML = furi(text); };
   const onMiss = other => {
-    say(other ? 'かきじゅんが ちがうよ' : pad.miss >= 2 ? 'ひかっている ところを かこう' : 'もういちど', 'ng');
-    setTimeout(() => { if (!quiz.cur.answered) say(phase === 'trace' ? 'うすい 字を なぞろう' : '見ないで かいてみよう'); }, 1400);
+    say(other ? '{書|か}き{順|じゅん}が {違|ちが}うよ' : pad.miss >= 2 ? '{光|ひか}っている ところを {書|か}こう' : 'もう{一度|いちど}', 'ng');
+    setTimeout(() => { if (!quiz.cur.answered) say(phase === 'trace' ? '{薄|うす}い {字|じ}を なぞろう' : '{見|み}ないで {書|か}いてみよう'); }, 1400);
   };
   const startBlank = () => {
     phase = 'blank'; showPhase();
@@ -786,25 +804,25 @@ function renderWriting(e, s, it) {
     } });
     pad.countEl = body.querySelector('.strokecount'); pad.updateCount();
     pad.onMiss = onMiss;
-    say('こんどは 見ないで かいてみよう');
+    say('{今度|こんど}は {見|み}ないで {書|か}いてみよう');
   };
   const startTrace = () => {
     phase = 'trace'; showPhase();
     svg.classList.add('tracing');
     pad.setup(svg, e, { interactive: true, showModel: true, onDone: () => {
       pad.unbind();
-      say('じょうず！', 'ok');
+      say('{上手|じょうず}！', 'ok');
       setTimeout(() => { if (!quiz.cur.answered) startBlank(); }, 700);
     } });
     pad.countEl = body.querySelector('.strokecount'); pad.updateCount();
     pad.onMiss = onMiss;
-    say('うすい 字を なぞろう');
+    say('{薄|うす}い {字|じ}を なぞろう');
   };
   showPhase();
   if (first) {
     // はじめて かく字は、まず かきじゅんを 見せる
     pad.setup(svg, e, { showModel: true });
-    say('まずは かきじゅんを 見てね');
+    say('まずは {書|か}き{順|じゅん}を {見|み}てね');
     pad.animate(startTrace);
   } else startTrace();
   body.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => {
@@ -833,14 +851,14 @@ function openZukan(g) {
   for (const gg of availableGrades()) {
     const b = document.createElement('button');
     const done = BY_GRADE[gg].filter(e => isMastered(e.k)).length;
-    b.textContent = `${GRADE_NAMES[gg]}${state.medals.includes(gg) ? '🏅' : ''}`;
+    setF(b, `${GRADE_NAMES[gg]}${state.medals.includes(gg) ? '🏅' : ''}`);
     b.classList.toggle('on', gg === g);
     b.addEventListener('click', () => openZukan(gg));
     tabs.appendChild(b);
   }
   const list = BY_GRADE[g];
   const done = list.filter(e => isMastered(e.k)).length;
-  $('zukan-info').innerHTML = `おぼえた ${done} / ${list.length}<br><span style="color:var(--read)">●よみ</span> と <span style="color:var(--write)">●かき</span> が そろうと いろが つくよ`;
+  $('zukan-info').innerHTML = `${furi('{覚|おぼ}えた')} ${done} / ${list.length}<br><span style="color:var(--read)">●${furi('{読|よ}み')}</span> と <span style="color:var(--write)">●${furi('{書|か}き')}</span> ${furi('が そろうと {色|いろ}が つくよ')}`;
   const grid = $('zukan-grid'); grid.innerHTML = '';
   for (const e of list) {
     const c = document.createElement('button');
@@ -858,18 +876,18 @@ function openZukan(g) {
   show('zukan');
 }
 function openDetail(e) {
-  $('detail-title').textContent = `${e.k}（${GRADE_NAMES[e.g]}）`;
+  setF($('detail-title'), `${e.k}（${GRADE_NAMES[e.g]}）`);
   const svg = $('detail-pad');
   pad.setup(svg, e, { showModel: true });
   e.strokes.forEach(d => pad.add('done-stroke', d));
   $('detail-anim').onclick = () => { pad.setup(svg, e, { showModel: true }); pad.animate(); };
   const box = m => { const c = card(e.k, m); return c ? '★'.repeat(Math.min(c.box, MASTER_BOX)) + '☆'.repeat(Math.max(0, MASTER_BOX - c.box)) : '☆☆☆'; };
-  $('detail-meter').innerHTML = `<span style="color:var(--read)">よみ ${box('r')}</span><span style="color:var(--write)">かき ${box('w')}</span><span>${e.strokes.length}かく</span>`;
-  $('detail-yomi').innerHTML = `おん：${esc(e.on.join('・') || '—')}<br>くん：${esc(e.kun.join('・') || '—')}`;
+  $('detail-meter').innerHTML = `<span style="color:var(--read)">${furi('{読|よ}み')} ${box('r')}</span><span style="color:var(--write)">${furi('{書|か}き')} ${box('w')}</span><span>${e.strokes.length}${furi('{画|かく}')}</span>`;
+  $('detail-yomi').innerHTML = `${furi('{音|おん}')}：${esc(e.on.join('・') || '—')}<br>${furi('{訓|くん}')}：${esc(e.kun.join('・') || '—')}`;
   $('detail-ex').innerHTML = e.sentences.map(s => {
     const p = splitSentence(s.t);
     return `${esc(p.pre)}<ruby><b>${esc(p.word)}</b><rt>${esc(s.y)}</rt></ruby>${esc(p.post)}`;
-  }).join('<br>') || 'れいぶんは じゅんびちゅう';
+  }).join('<br>') || furi('{例文|れいぶん}は {準備中|じゅんびちゅう}');
   $('detail-practice').onclick = () => startQuiz({ kind: 'free', items: [{ k: e.k, m: 'r' }, { k: e.k, m: 'w' }], pos: 0, results: [] });
   show('detail');
 }
@@ -880,7 +898,7 @@ function openSettings() {
   const seg = $('set-grade'); seg.innerHTML = '';
   for (let g = 1; g <= MAX_GRADE; g++) {
     const b = document.createElement('button');
-    b.textContent = GRADE_NAMES[g]; b.disabled = !BY_GRADE[g];
+    setF(b, GRADE_NAMES[g]); b.disabled = !BY_GRADE[g];
     b.classList.toggle('on', g === state.grade);
     b.addEventListener('click', () => {
       state.grade = g;
@@ -906,7 +924,7 @@ $('reset').addEventListener('click', () => {
 (async () => {
   await loadData();
   $('loading').remove();
-  if (!availableGrades().length) { document.body.insertAdjacentHTML('beforeend', '<p class="loading">データを よみこめませんでした</p>'); return; }
+  if (!availableGrades().length) { document.body.insertAdjacentHTML('beforeend', `<p class="loading">${furi('データを {読|よ}み{込|こ}めませんでした')}</p>`); return; }
   if (!BY_GRADE[state.grade]) state.grade = availableGrades().slice(-1)[0];
   goHome();
 })();
