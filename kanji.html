@@ -229,13 +229,13 @@
 <section class="screen" id="stamps">
   <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">スタンプカード</div><span style="width:44px"></span></div>
   <div class="stamp-stats">
-    <div>{今日|きょう}<b id="st-today">0</b>{個|こ}</div>
+    <div>{今日|きょう}の スタンプ<b id="st-today">ー</b></div>
     <div>{連続|れんぞく}<b id="st-streak">0</b>{日|にち}</div>
     <div>{集|あつ}めた カード<b id="st-cards">0</b>{枚|まい}</div>
   </div>
   <div class="stamp-card"><h3 id="st-title"></h3><div class="stamp-grid" id="st-grid"></div></div>
   <div class="week" id="st-week"></div>
-  <div class="note" style="text-align:center">1{問|もん} {解|と}くと スタンプが 1{個|こ} もらえるよ。<br>{毎日|まいにち} つづけて カードを いっぱいに しよう！</div>
+  <div class="note" style="text-align:center">1{日|にち}に 1{問|もん}でも {解|と}くと、スタンプが 1{個|こ} もらえるよ。<br>{毎日|まいにち} つづけて カードを いっぱいに しよう！</div>
   <div class="done-cards" id="st-done"></div>
 </section>
 
@@ -284,6 +284,9 @@ function defaultState() {
 let state = defaultState();
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
 if (!state.stamps) state.stamps = { total: 0, days: {} };   // まえの きろくには スタンプが ない
+// スタンプは 1日 1こまで。まえの きろく（1問 1こ）は、スタンプを おした 日の 数に なおす
+state.stamps.total = Object.keys(state.stamps.days).length;
+for (const d in state.stamps.days) state.stamps.days[d] = 1;
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 // cards['水|r'] = { box, due, wrong, n }  r=よみ w=かき
 
@@ -397,8 +400,7 @@ function goHome() {
   const total = grades.reduce((a, g) => a + BY_GRADE[g].length, 0);
   const mastered = grades.reduce((a, g) => a + BY_GRADE[g].filter(e => isMastered(e.k)).length, 0);
   setF($('zukan-sub'), `{覚|おぼ}えた {漢字|かんじ} ${mastered} / ${total}`);
-  const left = CARD_SIZE - (state.stamps.total % CARD_SIZE);
-  setF($('stamp-sub'), `あと ${left}{個|こ}で カードが いっぱい ／ {連続|れんぞく} ${streak()}{日|にち}`);
+  setF($('stamp-sub'), (state.stamps.days[TODAY] ? '{今日|きょう}の スタンプ もらった！' : '1{問|もん} {解|と}くと {今日|きょう}の スタンプ！') + ` ／ {連続|れんぞく} ${streak()}{日|にち}`);
   updateSoundButtons();
   show('home');
 }
@@ -611,6 +613,7 @@ function finishQuestion(result) {
   const newly = grade(cur.it.k, cur.it.m, result);
   quiz.results.push({ k: cur.it.k, m: cur.it.m, r: result, newly });
   const st = addStamp();
+  if (st.added) quiz.gotStamp = true;
   if (st.cardDone) setTimeout(() => toast('🎉 スタンプカードが いっぱいに なった！', 2200), 900);
   else if (newly) setTimeout(() => toast(`📖「${cur.it.k}」を {覚|おぼ}えた！`, 1800), 900);
   speak(spoken(cur.s));
@@ -633,7 +636,7 @@ function showResult() {
   $('result-list').innerHTML = rs.map(r => `<span class="${r.r === 'ng' ? 'ng' : 'ok'}">${esc(r.k)}</span>`).join('');
   const newly = rs.filter(r => r.newly).map(r => r.k);
   setF($('result-new'), newly.length ? `📖 {図鑑|ずかん}に {増|ふ}えた：${newly.join(' ')}` : '');
-  setF($('result-stamp'), `💮 スタンプ ＋${rs.length}{個|こ}（{連続|れんぞく} ${streak()}{日|にち}）`);
+  setF($('result-stamp'), (quiz.gotStamp ? '💮 {今日|きょう}の スタンプを もらった！' : '💮 {今日|きょう}の スタンプは もう もらったよ') + `（{連続|れんぞく} ${streak()}{日|にち}）`);
   if (quiz.kind === 'daily') {
     state.lastDailyDone = TODAY; state.daily = null; save();
   }
@@ -643,20 +646,21 @@ function showResult() {
 }
 
 // ===== スタンプカード =====
-// 1問 とくごとに 1こ。20こで カードが いっぱいに なり、つぎの カードへ。
+// 1日に 1問でも とくと 1こ（1日 1こまで）。20こで カードが いっぱいに なり、つぎの カードへ。
 const CARD_SIZE = 20;
 const STAMP_ICONS = ['🌸', '⭐', '🍎', '🐱', '🚀', '🌈', '🍙', '🐶', '🎵', '🦋', '🍓', '🐼'];
 const iconOfCard = i => STAMP_ICONS[i % STAMP_ICONS.length];
 function addStamp() {
   const st = state.stamps;
+  if (st.days[TODAY]) return { added: false, cardDone: false };   // 今日は もう おした
   st.total++;
-  st.days[TODAY] = (st.days[TODAY] || 0) + 1;
+  st.days[TODAY] = 1;
   save();
   const icon = iconOfCard(Math.floor((st.total - 1) / CARD_SIZE));
   const pop = $('stamp-pop');
   pop.innerHTML = `${icon}<small>${st.total % CARD_SIZE || CARD_SIZE} / ${CARD_SIZE}</small>`;
   pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
-  return { cardDone: st.total % CARD_SIZE === 0, icon };
+  return { added: true, cardDone: st.total % CARD_SIZE === 0, icon };
 }
 // きょう（まだなら きのう）から さかのぼって、スタンプが ある日が なん日 つづいているか
 function streak() {
@@ -670,7 +674,7 @@ function openStamps() {
   const full = Math.floor(st.total / CARD_SIZE);
   const onCard = st.total % CARD_SIZE;
   const icon = iconOfCard(full);
-  $('st-today').textContent = st.days[TODAY] || 0;
+  $('st-today').textContent = st.days[TODAY] ? '💮' : 'ー';
   $('st-streak').textContent = streak();
   $('st-cards').textContent = full;
   setF($('st-title'), `${full + 1}{枚目|まいめ}の カード（${onCard} / ${CARD_SIZE}）`);
