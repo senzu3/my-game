@@ -142,6 +142,45 @@
   .week .today { color: var(--ink); font-weight: bold; }
   .done-cards { text-align: center; font-size: 28px; letter-spacing: 4px; word-break: break-all; }
   .result-stamp { font-size: 20px; margin: 8px 0; }
+  /* 相棒・マップ・バトル */
+  .partner-card { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--card); border: none; border-radius: 20px; padding: 8px 14px; box-shadow: 0 4px 0 var(--line); margin: 4px 0 10px; text-align: left; }
+  .partner-card img { width: 112px; height: 112px; object-fit: contain; flex: none; }
+  .pc-name { font-size: 22px; font-weight: bold; }
+  .pc-lv { font-size: 15px; color: var(--sub); margin-top: 2px; }
+  .xpbar { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .xpbar > div { height: 100%; width: 0; background: var(--write); transition: width .9s ease-out; }
+  .map-head { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 10px; color: var(--sub); }
+  .map-head img { width: 64px; height: 64px; object-fit: contain; }
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .land { background: var(--card); border: 3px solid var(--line); border-radius: 16px; padding: 8px; text-align: center; box-shadow: 0 3px 0 var(--line); }
+  .land img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .land.cur { border-color: var(--write); }
+  .land.won { background: #f1f7ee; }
+  .land.locked { opacity: .45; }
+  .land .lname { font-weight: bold; font-size: 17px; }
+  .land .bname { font-size: 13px; color: var(--sub); margin: 2px 0 6px; }
+  .land .lnum { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .hpbar { height: 10px; background: #eadfcd; border-radius: 5px; overflow: hidden; }
+  .hpbar > div { height: 100%; background: var(--bad); transition: width .35s; }
+  .arena { position: relative; height: min(78vw, 340px); background: radial-gradient(ellipse at 50% 80%, #e9e1d0 0 30%, #f4efe3 70%); border-radius: 18px; overflow: hidden; box-shadow: 0 3px 0 var(--line); }
+  .arena .me { position: absolute; left: 2%; bottom: 6%; width: 44%; transition: transform .3s; }
+  .arena .foe { position: absolute; right: 0; bottom: 6%; width: 54%; }
+  .arena .foe.hit { animation: shake .35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(10px) rotate(3deg); } 75% { transform: translateX(-8px) rotate(-2deg); } }
+  .arena .me.atk { transform: translateX(14px) scale(1.04); }
+  .shot { position: absolute; left: 30%; top: 45%; font-size: 48px; font-weight: bold; color: #1c1a18; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; text-shadow: 0 0 8px #fff; transition: transform .45s ease-in, opacity .2s; pointer-events: none; }
+  .dmg { position: absolute; right: 20%; top: 18%; font-size: 30px; font-weight: bold; color: var(--bad); animation: up .8s forwards; }
+  @keyframes up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+  .bt-boss { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-weight: bold; }
+  .bt-boss .hpbar { flex: 1; height: 14px; }
+  .bt-msg { min-height: 56px; text-align: center; font-size: 20px; font-weight: bold; margin: 8px 0; }
+  .bt-xp { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--sub); }
+  .bt-xp .xpbar { flex: 1; margin: 0; }
+  .evo { position: fixed; inset: 0; background: rgba(244, 239, 227, .98); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; gap: 12px; }
+  .evo.on { display: flex; }
+  .evo video, .evo img { width: min(90vw, 420px); aspect-ratio: 1; object-fit: contain; border-radius: 18px; }
+  .evo .evo-msg { font-size: 26px; font-weight: bold; min-height: 40px; text-align: center; }
+  .name-input { width: 100%; font-size: 26px; padding: 12px; border-radius: 14px; border: 3px solid var(--line); text-align: center; font-family: inherit; }
   .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.8); background: rgba(255,255,255,.96); border-radius: 24px; padding: 20px 28px; font-size: 26px; font-weight: bold; box-shadow: 0 8px 30px rgba(0,0,0,.15); opacity: 0; pointer-events: none; transition: all .25s; text-align: center; z-index: 10; }
   .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   rt { font-size: .5em; font-weight: normal; letter-spacing: 0; }
@@ -159,7 +198,9 @@
   <h1 class="logo">{漢字|かんじ}の{部屋|へや}</h1>
   <div class="logo-sub" id="home-grade"></div>
   <div class="medals" id="medals"></div>
+  <button class="partner-card" id="partner-card"><img id="pc-img" alt=""><span style="flex:1"><span class="pc-name" id="pc-name"></span><span class="pc-lv" id="pc-lv" style="display:block"></span><span class="xpbar" style="display:block"><span id="pc-xp" style="display:block"></span></span></span></button>
   <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>{今日|きょう}の 10{問|もん}<span class="small" id="daily-sub"></span></span></button>
+  <button class="big-btn" id="btn-map"><span class="emoji">🗺️</span><span>{冒険|ぼうけん}マップ<span class="small" id="map-sub"></span></span></button>
   <button class="big-btn" id="btn-free"><span class="emoji">✏️</span><span>{自由|じゆう} {練習|れんしゅう}<span class="small">{学年|がくねん}と {読|よ}み・{書|か}きを {選|えら}ぶ</span></span></button>
   <button class="big-btn" id="btn-stamp"><span class="emoji">💮</span><span>スタンプカード<span class="small" id="stamp-sub"></span></span></button>
   <button class="big-btn" id="btn-zukan"><span class="emoji">📖</span><span>{漢字|かんじ} {図鑑|ずかん}<span class="small" id="zukan-sub"></span></span></button>
@@ -225,6 +266,34 @@
   </div>
 </section>
 
+<!-- 名前つけ -->
+<section class="screen" id="naming">
+  <div class="result-box">
+    <img id="nm-img" alt="" style="width:min(70vw,300px);aspect-ratio:1;object-fit:contain">
+    <p style="font-size:21px;font-weight:bold;line-height:1.9">{筆|ふで}を もった {子犬|こいぬ}が やってきた！<br>{名前|なまえ}を つけてあげよう</p>
+    <input class="name-input" id="nm-input" maxlength="8" placeholder="ふでまる">
+    <button class="big-btn main" id="nm-ok" style="justify-content:center;margin-top:16px">{決定|けってい}</button>
+  </div>
+</section>
+
+<!-- 冒険マップ -->
+<section class="screen" id="map">
+  <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{冒険|ぼうけん}マップ</div><span style="width:44px"></span></div>
+  <div class="map-head"><img id="mp-img" alt=""><span id="mp-text"></span></div>
+  <div class="note" style="text-align:center;margin-bottom:10px">{漢字|かんじ}を {覚|おぼ}えると、その {学年|がくねん}の {怪物|かいぶつ}に {攻撃|こうげき}できるよ。<br>{全部|ぜんぶ} {覚|おぼ}えると {国|くに}を {取|と}り{戻|もど}せる！</div>
+  <div class="map-grid" id="mp-grid"></div>
+</section>
+
+<!-- バトル -->
+<section class="screen" id="battle">
+  <div class="bar"><span style="width:44px"></span><div class="title" id="bt-title"></div><button class="icon-btn" id="bt-skip" aria-label="とばす">⏭</button></div>
+  <div class="arena" id="bt-arena"><img class="me" id="bt-me" alt=""><img class="foe" id="bt-foe" alt=""></div>
+  <div class="bt-boss"><span id="bt-bname"></span><span class="hpbar"><span id="bt-hp" style="display:block;height:100%;background:var(--bad);transition:width .35s"></span></span><span id="bt-hpn"></span></div>
+  <div class="bt-msg" id="bt-msg"></div>
+  <div class="bt-xp"><span id="bt-lv"></span><span class="xpbar"><span id="bt-xp" style="display:block;height:100%;background:var(--write);transition:width .9s ease-out"></span></span><span id="bt-xpn"></span></div>
+  <button class="next-btn" id="bt-next" style="margin-top:14px">{結果|けっか}を {見|み}る ▶</button>
+</section>
+
 <!-- スタンプカード -->
 <section class="screen" id="stamps">
   <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">スタンプカード</div><span style="width:44px"></span></div>
@@ -244,6 +313,7 @@
   <div class="bar"><button class="icon-btn back-home" aria-label="もどる">←</button><div class="title">{設定|せってい}</div><span style="width:44px"></span></div>
   <div class="setting"><h3>{今|いま} {何年生|なんねんせい}？</h3><div class="seg" id="set-grade"></div>
     <div class="note">{今日|きょう}の10{問|もん}には、この {学年|がくねん}までの {漢字|かんじ}が {出|で}ます。<br>{新|あたら}しい {漢字|かんじ}は この {学年|がくねん}から {順番|じゅんばん}に {出|で}ます。</div></div>
+  <div class="setting"><h3>{相棒|あいぼう}の {名前|なまえ}</h3><div class="seg"><input class="name-input" id="set-name" maxlength="8" style="flex:2;font-size:20px;padding:8px"><button id="set-name-ok">{変|か}える</button></div></div>
   <div class="setting"><h3>{読|よ}み{上|あ}げ</h3><div class="seg" id="set-sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
   <div class="setting"><h3>おうちの {人|ひと}へ</h3>
     <div class="note">{記録|きろく}は この {端末|たんまつ}の ブラウザに {保存|ほぞん}されます。<br>例文の チェックは <a href="kanji/review.html">例文チェック</a> の ページで できます。</div>
@@ -253,6 +323,7 @@
 
 <div class="toast" id="toast"></div>
 <div class="stamp-pop" id="stamp-pop"></div>
+<div class="evo" id="evo"><div class="evo-msg" id="evo-msg"></div><video id="evo-video" muted playsinline preload="auto"></video><img id="evo-img" alt="" style="display:none"><button class="next-btn on" id="evo-ok" style="width:min(90vw,420px)">やったね！</button></div>
 
 <script>
 'use strict';
@@ -401,6 +472,7 @@ function goHome() {
   const mastered = grades.reduce((a, g) => a + BY_GRADE[g].filter(e => isMastered(e.k)).length, 0);
   setF($('zukan-sub'), `{覚|おぼ}えた {漢字|かんじ} ${mastered} / ${total}`);
   setF($('stamp-sub'), (state.stamps.days[TODAY] ? '{今日|きょう}の スタンプ もらった！' : '1{問|もん} {解|と}くと {今日|きょう}の スタンプ！') + ` ／ {連続|れんぞく} ${streak()}{日|にち}`);
+  renderPartnerCard();
   updateSoundButtons();
   show('home');
 }
@@ -612,6 +684,8 @@ function finishQuestion(result) {
     : result === 'hint' ? 'できたね！ {次|つぎ}は ヒントなしで' : `{答|こた}えは「${cur.s.y}」`);
   const newly = grade(cur.it.k, cur.it.m, result);
   quiz.results.push({ k: cur.it.k, m: cur.it.m, r: result, newly });
+  gainXp((result === 'ok' ? XP_OK : result === 'hint' ? XP_HINT : 0) + (newly ? XP_MASTER : 0));
+  save();
   const st = addStamp();
   if (st.added) quiz.gotStamp = true;
   if (st.cardDone) setTimeout(() => toast('🎉 スタンプカードが いっぱいに なった！', 2200), 900);
@@ -641,9 +715,227 @@ function showResult() {
     state.lastDailyDone = TODAY; state.daily = null; save();
   }
   checkMedals();
-  show('result');
-  speak(okN === rs.length ? 'ぜんもん せいかい！ すごい！' : 'おつかれさま！');
+  startBattle(() => {
+    show('result');
+    speak(okN === rs.length ? 'ぜんもん せいかい！ すごい！' : 'おつかれさま！');
+  });
 }
+
+// ===== 相棒（筆を もった 子犬 → 龍）=====
+// 経験値: 正解 +2、ヒントつき +1、字を「覚えた」 +20。レベルは だんだん 上がりにくく なる。
+const XP_OK = 2, XP_HINT = 1, XP_MASTER = 20;
+const EVO_LV = [1, 5, 15, 30, 50];               // この レベルで すがたが かわる（5段階）
+const xpFor = L => Math.round(25 * Math.pow(L - 1, 1.5));   // レベル L に なるのに いる 経験値（合計）
+function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
+const stageOf = L => EVO_LV.filter(v => L >= v).length - 1;
+const partnerImg = st => `kanji/img/partner-${st}.webp`;
+const BOSS_NAMES = { 1: 'すみだま', 2: 'かみくいむし', 3: 'すずりがに', 4: 'まきものへび', 5: 'すみおに', 6: 'やみがらす' };
+const masteredIn = g => (BY_GRADE[g] || []).filter(e => isMastered(e.k)).length;
+function bossImg(g, left, total) {
+  const st = left <= 0 ? 'down' : left <= total / 2 ? 'hurt' : 'normal';
+  return `kanji/img/boss-${g}-${st}.webp`;
+}
+function initPartner() {
+  if (state.partner) return;
+  // まえの きろくから さかのぼって 経験値を 計算する
+  let xp = 0;
+  for (const c of Object.values(state.cards)) xp += XP_OK * Math.max(0, (c.n || 0) - (c.wrong || 0));
+  let mastered = 0;
+  const seen = {};
+  for (const g of availableGrades()) { seen[g] = masteredIn(g); mastered += seen[g]; }
+  xp += XP_MASTER * mastered;
+  const L = levelOf(xp);
+  state.partner = { name: '', xp, seenStage: stageOf(L), retroLv: xp > 0 ? L : 0 };
+  state.bossSeen = seen;
+  state.bossWon = availableGrades().filter(g => seen[g] >= BY_GRADE[g].length);
+  save();
+}
+function gainXp(n) { state.partner.xp += n; if (quiz) quiz.xpGain = (quiz.xpGain || 0) + n; }
+function levelInfo(xp) {
+  const L = levelOf(xp), a = xpFor(L), b = xpFor(L + 1);
+  return { L, stage: stageOf(L), pct: Math.min(100, (xp - a) / (b - a) * 100), toNext: b - xp };
+}
+function renderPartnerCard() {
+  const info = levelInfo(state.partner.xp);
+  $('pc-img').src = partnerImg(state.partner.seenStage);
+  $('pc-name').textContent = state.partner.name || 'ふでまる';
+  setF($('pc-lv'), `Lv ${info.L}　{次|つぎ}の レベルまで あと ${info.toNext}`);
+  $('pc-xp').style.width = info.pct + '%';
+  const g = state.grade, total = (BY_GRADE[g] || []).length, left = total - masteredIn(g);
+  setF($('map-sub'), left > 0 ? `${GRADE_NAMES[g]}の {国|くに}：${BOSS_NAMES[g]} のこり ${left} / ${total}` : `${GRADE_NAMES[g]}の {国|くに}を {取|と}り{戻|もど}した！`);
+}
+
+// ---- 名前つけ ----
+function openNaming() {
+  $('nm-img').src = partnerImg(state.partner.seenStage);
+  $('nm-input').value = '';
+  show('naming');
+}
+$('nm-ok').addEventListener('click', () => {
+  state.partner.name = $('nm-input').value.trim().slice(0, 8) || 'ふでまる';
+  save();
+  goHome();
+  if (state.partner.retroLv > 1) setTimeout(() => toast(`{今|いま}までの がんばりで<br>Lv ${state.partner.retroLv} に なった！`.replace('<br>', ' '), 2800), 300);
+});
+
+// ---- 冒険マップ ----
+function openMap() {
+  const info = levelInfo(state.partner.xp);
+  $('mp-img').src = partnerImg(state.partner.seenStage);
+  setF($('mp-text'), `${state.partner.name || 'ふでまる'}　Lv ${info.L}`);
+  const grid = $('mp-grid'); grid.innerHTML = '';
+  for (let g = 1; g <= MAX_GRADE; g++) {
+    const d = document.createElement('button');
+    const has = !!BY_GRADE[g];
+    const total = has ? BY_GRADE[g].length : 0, got = has ? masteredIn(g) : 0, left = total - got;
+    d.className = 'land' + (g === state.grade ? ' cur' : '') + (has && left <= 0 ? ' won' : '') + (has ? '' : ' locked');
+    d.innerHTML = `<div class="lname">${furi(GRADE_NAMES[g] + 'の{国|くに}')}</div>`
+      + (has ? `<img src="${bossImg(g, left, total)}" alt=""><div class="bname">${left > 0 ? esc(BOSS_NAMES[g]) : furi('{取|と}り{戻|もど}した！')}</div>`
+        + `<div class="hpbar"><div style="width:${left / total * 100}%"></div></div><div class="lnum">${furi('{取|と}り{戻|もど}した{字|じ}')} ${got} / ${total}</div>` : '');
+    if (has) d.addEventListener('click', () => openZukan(g));
+    grid.appendChild(d);
+  }
+  show('map');
+}
+
+// ---- バトル（10問の あと）----
+let battle = null;
+function startBattle(done) {
+  const newly = [...new Set(quiz.results.filter(r => r.newly).map(r => r.k))];
+  const byG = {};
+  for (const k of newly) { const g = DATA[k].g; (byG[g] = byG[g] || []).push(k); }
+  // いちばん 多く 攻撃した 学年の ボスと たたかう（なければ 今の 学年）
+  let g = +Object.keys(byG).sort((a, b) => byG[b].length - byG[a].length)[0] || state.grade;
+  if (!BY_GRADE[g]) g = availableGrades()[0];
+  const total = BY_GRADE[g].length, now = masteredIn(g);
+  const before = Math.min(now, state.bossSeen?.[g] ?? now - (byG[g] || []).length);
+  const xpEnd = state.partner.xp, xpStart = xpEnd - (quiz.xpGain || 0);
+  battle = { g, total, hits: byG[g] || [], others: newly.filter(k => DATA[k].g !== g), left: total - before, xpStart, xpEnd, done, timers: [], finished: false };
+  setF($('bt-title'), `${GRADE_NAMES[g]}の{国|くに}`);
+  $('bt-me').src = partnerImg(state.partner.seenStage);
+  $('bt-foe').src = bossImg(g, battle.left, total);
+  $('bt-bname').textContent = BOSS_NAMES[g];
+  setHp(battle.left);
+  const s0 = levelInfo(xpStart);
+  setF($('bt-lv'), `Lv ${s0.L}`);
+  $('bt-xp').style.transition = 'none'; $('bt-xp').style.width = s0.pct + '%';
+  $('bt-xpn').textContent = '';
+  $('bt-next').classList.remove('on');
+  setF($('bt-msg'), battle.hits.length ? `{覚|おぼ}えた {字|じ}で {攻撃|こうげき}だ！` : `{今日|きょう}は {覚|おぼ}えた {字|じ}は なかったけど、{経験値|けいけんち}を もらったよ`);
+  show('battle');
+  let t = 900;
+  battle.hits.forEach(k => { battle.timers.push(setTimeout(() => shoot(k), t)); t += 900; });
+  battle.timers.push(setTimeout(afterHits, t + 200));
+}
+function setHp(left) {
+  $('bt-hp').style.width = Math.max(0, left / battle.total * 100) + '%';
+  $('bt-hpn').textContent = `${Math.max(0, left)} / ${battle.total}`;
+}
+function shoot(k) {
+  const arena = $('bt-arena'), me = $('bt-me'), foe = $('bt-foe');
+  me.classList.add('atk'); setTimeout(() => me.classList.remove('atk'), 300);
+  const s = document.createElement('div');
+  s.className = 'shot'; s.textContent = k;
+  arena.appendChild(s);
+  requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${arena.clientWidth * 0.38}px, -10px) scale(1.4)`; }));
+  setTimeout(() => {
+    s.style.opacity = 0; setTimeout(() => s.remove(), 250);
+    foe.classList.remove('hit'); void foe.offsetWidth; foe.classList.add('hit');
+    battle.left--;
+    setHp(battle.left);
+    foe.src = bossImg(battle.g, battle.left, battle.total);
+    const d = document.createElement('div'); d.className = 'dmg'; d.textContent = '−1';
+    arena.appendChild(d); setTimeout(() => d.remove(), 800);
+  }, 470);
+}
+function afterHits() {
+  const b = battle;
+  if (!b) return;
+  const msgs = [];
+  if (b.hits.length) msgs.push(`${b.hits.length}{回|かい} {攻撃|こうげき}！`);
+  if (b.others.length) msgs.push(`ほかの {国|くに}にも ${b.others.length}{回|かい} {攻撃|こうげき}！`);
+  const gain = b.xpEnd - b.xpStart;
+  msgs.push(`{経験値|けいけんち} ＋${gain}`);
+  setF($('bt-msg'), msgs.join('　'));
+  // 経験値の ゲージ（レベルが 上がるたびに いっぱいに なる）
+  const s0 = levelInfo(b.xpStart), s1 = levelInfo(b.xpEnd);
+  const bar = $('bt-xp');
+  bar.style.transition = 'width .9s ease-out';
+  let lv = s0.L, t = 0;
+  while (lv < s1.L) {
+    const L = lv;
+    b.timers.push(setTimeout(() => { bar.style.width = '100%'; }, t));
+    b.timers.push(setTimeout(() => { bar.style.transition = 'none'; bar.style.width = '0%'; setF($('bt-lv'), `Lv ${L + 1}`); toast(`⬆ レベルアップ！ Lv ${L + 1}`, 1300); void bar.offsetWidth; bar.style.transition = 'width .9s ease-out'; }, t + 1000));
+    t += 1500; lv++;
+  }
+  b.timers.push(setTimeout(() => { bar.style.width = s1.pct + '%'; setF($('bt-xpn'), `あと ${s1.toNext}`); }, t + 50));
+  b.timers.push(setTimeout(() => finishBattle(), t + 1000));
+}
+function finishBattle() {
+  const b = battle;
+  if (!b || b.finished) return;
+  b.finished = true;
+  b.timers.forEach(clearTimeout);
+  // 画面を さいごの 状態に そろえる（とばした ときも）
+  b.left = b.total - masteredIn(b.g);
+  setHp(b.left);
+  $('bt-foe').src = bossImg(b.g, b.left, b.total);
+  const s1 = levelInfo(b.xpEnd);
+  setF($('bt-lv'), `Lv ${s1.L}`); $('bt-xp').style.width = s1.pct + '%'; setF($('bt-xpn'), `あと ${s1.toNext}`);
+  for (const g of availableGrades()) state.bossSeen[g] = masteredIn(g);
+  const steps = [];
+  // ボスを たおした？
+  for (const g of availableGrades()) {
+    if (masteredIn(g) >= BY_GRADE[g].length && !state.bossWon.includes(g)) {
+      state.bossWon.push(g);
+      steps.push(showEvo(null, `kanji/img/boss-${g}-down.webp`, `${BOSS_NAMES[g]}を たおした！<br>${GRADE_NAMES[g]}の {国|くに}を {取|と}り{戻|もど}した！`));
+    }
+  }
+  // 進化した？
+  for (let st = state.partner.seenStage; st < s1.stage; st++) {
+    const from = st;
+    steps.push(showEvo(`kanji/img/evolve-${from}.mp4`, partnerImg(from + 1), `${state.partner.name || 'ふでまる'}が {進化|しんか}した！`));
+  }
+  state.partner.seenStage = s1.stage;
+  save();
+  const runSteps = () => {
+    const f = steps.shift();
+    if (f) f(runSteps);
+    else { $('bt-me').src = partnerImg(state.partner.seenStage); $('bt-next').classList.add('on'); }
+  };
+  runSteps();
+}
+// 進化・撃破の 場面（動画が あれば 動画、なければ 絵）
+function showEvo(video, img, msg) {
+  return next => {
+    const box = $('evo'), v = $('evo-video'), im = $('evo-img'), ok = $('evo-ok');
+    ok.style.visibility = 'hidden';
+    setF($('evo-msg'), '');
+    const end = () => {
+      v.style.display = 'none'; im.style.display = ''; im.src = img;
+      $('evo-msg').innerHTML = furi(msg.replace(/<br>/g, '\n')).replace(/\n/g, '<br>');
+      ok.style.visibility = '';
+      speak(plain(msg.replace(/<br>/g, ' ')));
+    };
+    ok.onclick = () => { box.classList.remove('on'); v.pause(); next(); };
+    box.classList.add('on');
+    if (video) {
+      im.style.display = 'none'; v.style.display = '';
+      v.onended = end; v.onerror = end;
+      v.src = video;
+      setF($('evo-msg'), 'おや…？ ようすが…');
+      const p = v.play(); if (p && p.catch) p.catch(end);
+    } else end();
+  };
+}
+$('bt-skip').addEventListener('click', finishBattle);
+$('bt-next').addEventListener('click', () => { const d = battle && battle.done; battle = null; if (d) d(); });
+$('partner-card').addEventListener('click', openMap);
+$('btn-map').addEventListener('click', openMap);
+$('set-name-ok').addEventListener('click', () => {
+  const v = $('set-name').value.trim().slice(0, 8);
+  if (v) { state.partner.name = v; save(); toast(`{名前|なまえ}を「${v}」に したよ`); }
+});
 
 // ===== スタンプカード =====
 // 1日に 1問でも とくと 1こ（1日 1こまで）。20こで カードが いっぱいに なり、つぎの カードへ。
@@ -1007,6 +1299,7 @@ function openSettings() {
     });
     seg.appendChild(b);
   }
+  $('set-name').value = state.partner.name || '';
   $('set-sound').querySelectorAll('button').forEach(b => {
     b.classList.toggle('on', (b.dataset.v === '1') === state.sound);
     b.onclick = () => { state.sound = b.dataset.v === '1'; save(); openSettings(); };
@@ -1017,7 +1310,8 @@ $('reset').addEventListener('click', () => {
   if (!confirm('ほんとうに きろくを ぜんぶ けしますか？（もとに もどせません）')) return;
   const g = state.grade;
   state = defaultState(); state.grade = g; save();
-  goHome();
+  initPartner();
+  openNaming();
 });
 
 // ===== はじめる =====
@@ -1026,11 +1320,12 @@ $('reset').addEventListener('click', () => {
   $('loading').remove();
   if (!availableGrades().length) { document.body.insertAdjacentHTML('beforeend', `<p class="loading">${furi('データを {読|よ}み{込|こ}めませんでした')}</p>`); return; }
   if (!BY_GRADE[state.grade]) state.grade = availableGrades().slice(-1)[0];
-  goHome();
+  initPartner();
+  if (!state.partner.name) openNaming(); else goHome();
 })();
 
 // テスト用
-window.__hub = { get state() { return state; }, DATA, BY_GRADE, matchStroke, strokePoints, resample, fitTransform, pad, TODAY };
+window.__hub = { get state() { return state; }, levelOf, xpFor, stageOf, masteredIn, DATA, BY_GRADE, matchStroke, strokePoints, resample, fitTransform, pad, TODAY };
 </script>
 </body>
 </html>
