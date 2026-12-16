@@ -888,7 +888,7 @@ function finishBattle() {
   for (const g of availableGrades()) {
     if (masteredIn(g) >= BY_GRADE[g].length && !state.bossWon.includes(g)) {
       state.bossWon.push(g);
-      steps.push(showEvo(null, `kanji/img/boss-${g}-down.webp`, `${BOSS_NAMES[g]}を たおした！<br>${GRADE_NAMES[g]}の {国|くに}を {取|と}り{戻|もど}した！`));
+      steps.push(showEvo(`kanji/img/defeat-${g}.mp4`, `kanji/img/boss-${g}-down.webp`, `${BOSS_NAMES[g]}を たおした！<br>${GRADE_NAMES[g]}の {国|くに}を {取|と}り{戻|もど}した！`));
     }
   }
   // 進化した？
@@ -906,7 +906,7 @@ function finishBattle() {
   runSteps();
 }
 // 進化・撃破の 場面（動画が あれば 動画、なければ 絵）
-function showEvo(video, img, msg) {
+function showEvo(video, img, msg, intro) {
   return next => {
     const box = $('evo'), v = $('evo-video'), im = $('evo-img'), ok = $('evo-ok');
     ok.style.visibility = 'hidden';
@@ -923,7 +923,7 @@ function showEvo(video, img, msg) {
       im.style.display = 'none'; v.style.display = '';
       v.onended = end; v.onerror = end;
       v.src = video;
-      setF($('evo-msg'), 'おや…？ ようすが…');
+      setF($('evo-msg'), intro || (video.includes('defeat') ? '{覚|おぼ}えた {字|じ}で とどめだ！' : 'おや…？ ようすが…'));
       const p = v.play(); if (p && p.catch) p.catch(end);
     } else end();
   };
