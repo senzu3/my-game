@@ -6,6 +6,7 @@
 #   .venv-art/bin/python tools/make_kanji_brush_art.py partner        # partner-0〜4.webp
 #   .venv-art/bin/python tools/make_kanji_brush_art.py boss           # boss-1〜6-{normal,hurt,down}.webp
 #   .venv-art/bin/python tools/make_kanji_brush_art.py evolve         # evolve-0〜3.mp4
+#   .venv-art/bin/python tools/make_kanji_brush_art.py defeat         # defeat-1〜6.mp4（ボス撃破）
 #   （絵は Playwright の Chromium で SVG を 描いて つくる。node と playwright が いる）
 #
 # 描きかた:
@@ -620,6 +621,126 @@ def do_evolve(stages, size=384, fps=24):
         print('wrote', dst)
 
 
+# =========================================================
+# ボス撃破の 動画: 覚えた 字が 飛んで 当たり → 筆の ひとふりで ボスが 墨に とけ → 字が 金に かがやいて 空へ もどる
+# =========================================================
+FONT_CANDIDATES = ['/usr/share/fonts/opentype/ipafont-mincho/ipam.ttf', '/usr/share/fonts/truetype/ipafont-mincho/ipam.ttf',
+                   '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']
+
+def slash_art():
+    a = Art(seed=88)
+    a.stroke([(40, 420), (180, 300), (330, 180), (470, 70)], 46, INK, head=0.08, tail=0.4)
+    return a
+
+def do_defeat(grades, size=384, fps=24):
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+    import imageio_ffmpeg
+    font_path = next(p for p in FONT_CANDIDATES if os.path.exists(p))
+    tmp = tempfile.mkdtemp()
+    sp = os.path.join(tmp, 'slash.png')
+    render([(slash_art(), sp)])
+    slash = Image.open(sp).convert('RGBA').resize((size, size), Image.LANCZOS)
+    paper = Image.new('RGBA', (size, size), (244, 239, 227, 255))
+    grain = Image.effect_noise((size, size), 18).convert('L').point(lambda v: int(v * 0.18))
+    paper = Image.composite(Image.new('RGBA', (size, size), (225, 218, 202, 255)), paper, grain)
+
+    def glyph(ch, px, color):
+        f = ImageFont.truetype(font_path, px)
+        im = Image.new('RGBA', (int(px * 1.3), int(px * 1.3)), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((px * 0.15, px * 0.05), ch, font=f, fill=color)
+        return im.filter(ImageFilter.GaussianBlur(0.6))   # すこし にじませる
+
+    def ease(t):
+        return t * t * (3 - 2 * t)
+
+    for g in grades:
+        data = json.load(open(os.path.join(ROOT, 'kanji', 'data', f'g{g}.json'), encoding='utf-8'))['kanji']
+        rnd = random.Random(g)
+        chars = [e['k'] for e in rnd.sample(data, 14)]
+        boss = Image.open(os.path.join(OUT, f'boss-{g}-normal.webp')).convert('RGBA')
+        bs = int(size * 0.78)
+        boss = boss.resize((bs, bs), Image.LANCZOS)
+        gray = ImageOps.grayscale(boss.convert('RGB')).convert('RGBA')
+        gray.putalpha(boss.getchannel('A'))
+        bx, by = (size - bs) // 2 + 20, size - bs - 10
+        fd = tempfile.mkdtemp()
+        T = 112
+        hits = [22 + k * 6 for k in range(6)]       # 字が 当たる フレーム
+        for f in range(T):
+            c = paper.copy()
+            # 墨だまり（とけはじめてから ひろがる）
+            if f >= 60:
+                k = min(1, (f - 60) / 24)
+                pud = Image.new('L', (size, size), 0)
+                cx, cy = bx + bs // 2, size - 26
+                ImageDraw.Draw(pud).ellipse((cx - 150 * k, cy - 18 * k, cx + 150 * k, cy + 18 * k), fill=int(210 * (1 - max(0, (f - 96) / 16))))
+                pud = pud.filter(ImageFilter.GaussianBlur(5))
+                ink = Image.new('RGBA', (size, size), (29, 27, 25, 0)); ink.putalpha(pud)
+                c.alpha_composite(ink)
+            # ボス
+            if f < 84:
+                shake = 0
+                for h in hits:
+                    if 0 <= f - h < 4:
+                        shake = (6 if (f - h) % 2 == 0 else -6)
+                im = boss
+                if f >= 60:   # 墨に とける: 色が ぬけ、下へ のびて うすく なる
+                    k = (f - 60) / 24
+                    im = Image.blend(boss, gray, min(1, k * 2))
+                    hh = max(1, int(bs * (1 - 0.75 * ease(k))))
+                    im = im.resize((int(bs * (1 + 0.25 * k)), hh), Image.LANCZOS)
+                    im.putalpha(im.getchannel('A').point(lambda v: int(v * (1 - ease(k)))))
+                    c.alpha_composite(im, (bx + (bs - im.width) // 2, by + bs - hh))
+                else:
+                    c.alpha_composite(im, (bx + shake, by + int(3 * math.sin(f / 4))))
+                    if any(0 <= f - h < 3 for h in hits):   # 当たった ときに 朱く 光る
+                        red = Image.new('RGBA', (bs, bs), (196, 61, 40, 0))
+                        red.putalpha(boss.getchannel('A').point(lambda v: int(v * 0.35)))
+                        c.alpha_composite(red, (bx + shake, by))
+            # 飛んでくる 字（左から 右の ボスへ）
+            for i, h in enumerate(hits):
+                t0 = h - 10
+                if t0 <= f < h:
+                    k = (f - t0) / 10
+                    gl = glyph(chars[i], 56, (29, 27, 25, 255))
+                    x = int(-40 + (bx + bs * 0.45 + 40) * ease(k))
+                    y = int(size * 0.5 - 60 * math.sin(k * math.pi) + (i % 3 - 1) * 30)
+                    c.alpha_composite(gl, (x, y))
+            # 筆の ひとふり（52〜60 で 左下から 右上へ 描かれ、70 まで のこる）
+            if 52 <= f < 72:
+                k = min(1, (f - 52) / 8)
+                m = Image.new('L', (size, size), 0)
+                ImageDraw.Draw(m).rectangle((0, int(size * (1 - k)), int(size * k), size), fill=255)
+                s2 = slash.copy()
+                fade = 1 - max(0, (f - 62) / 10)
+                s2.putalpha(Image.composite(s2.getchannel('A'), Image.new('L', (size, size), 0), m).point(lambda v: int(v * fade)))
+                c.alpha_composite(s2)
+            # 字が 金に かがやいて 空へ もどる（72〜）
+            if f >= 72:
+                for i, ch in enumerate(chars[6:]):
+                    t0 = 72 + i * 3
+                    if f < t0:
+                        continue
+                    k = min(1, (f - t0) / 30)
+                    gl = glyph(ch, 40 + (i % 3) * 8, (201, 162, 74, 255))
+                    gl.putalpha(gl.getchannel('A').point(lambda v: int(v * (1 - max(0, (k - 0.7) / 0.3)))))
+                    x = int(size * (0.06 + 0.11 * i) + 14 * math.sin(f / 5 + i))
+                    y = int(size - 70 - (size - 40) * ease(k) - (i % 2) * 24)
+                    c.alpha_composite(gl, (x, y))
+                rs = random.Random(f)
+                d = ImageDraw.Draw(c)
+                for _ in range(10):   # 金の 火の粉
+                    x, y = rs.random() * size, rs.random() * size * 0.8
+                    r = 1.5 + rs.random() * 2.5
+                    d.ellipse((x - r, y - r, x + r, y + r), fill=(201, 162, 74, 220))
+            c.convert('RGB').save(os.path.join(fd, f'f{f:03d}.png'))
+        dst = os.path.join(OUT, f'defeat-{g}.mp4')
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-framerate', str(fps),
+                        '-i', os.path.join(fd, 'f%03d.png'), '-vf', 'tpad=stop_mode=clone:stop_duration=0.5',
+                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-movflags', '+faststart', dst], check=True)
+        print('wrote', dst)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     nums = [int(x) for x in sys.argv[2:]]
@@ -629,5 +750,7 @@ if __name__ == '__main__':
         do_boss(nums or range(1, 7))
     elif cmd == 'evolve':
         do_evolve(nums or range(4))
+    elif cmd == 'defeat':
+        do_defeat(nums or range(1, 7))
     else:
         print(__doc__ or 'usage: partner | boss | evolve')
