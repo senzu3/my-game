@@ -163,11 +163,11 @@
   .hpbar { height: 10px; background: #eadfcd; border-radius: 5px; overflow: hidden; }
   .hpbar > div { height: 100%; background: var(--bad); transition: width .35s; }
   .arena { position: relative; height: min(78vw, 340px); background: radial-gradient(ellipse at 50% 80%, #e9e1d0 0 30%, #f4efe3 70%); border-radius: 18px; overflow: hidden; box-shadow: 0 3px 0 var(--line); }
-  .arena .me { position: absolute; left: 2%; bottom: 6%; width: 44%; transition: transform .3s; }
+  .arena .me { position: absolute; left: 0; bottom: 6%; width: 46%; transition: transform .3s; transform: scaleX(-1); }   /* 相棒は 左むきの 絵なので、ボスの ほうへ 向ける */
   .arena .foe { position: absolute; right: 0; bottom: 6%; width: 54%; }
   .arena .foe.hit { animation: shake .35s; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(10px) rotate(3deg); } 75% { transform: translateX(-8px) rotate(-2deg); } }
-  .arena .me.atk { transform: translateX(14px) scale(1.04); }
+  .arena .me.atk { transform: scaleX(-1) translateX(-16px) scale(1.04); }
   .shot { position: absolute; left: 30%; top: 45%; font-size: 48px; font-weight: bold; color: #1c1a18; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; text-shadow: 0 0 8px #fff; transition: transform .45s ease-in, opacity .2s; pointer-events: none; }
   .dmg { position: absolute; right: 20%; top: 18%; font-size: 30px; font-weight: bold; color: var(--bad); animation: up .8s forwards; }
   @keyframes up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
@@ -270,7 +270,7 @@
 <section class="screen" id="naming">
   <div class="result-box">
     <img id="nm-img" alt="" style="width:min(70vw,300px);aspect-ratio:1;object-fit:contain">
-    <p style="font-size:21px;font-weight:bold;line-height:1.9">{筆|ふで}を もった {子犬|こいぬ}が やってきた！<br>{名前|なまえ}を つけてあげよう</p>
+    <p style="font-size:21px;font-weight:bold;line-height:1.9">{筆|ふで}を くわえた {子犬|こいぬ}が やってきた！<br>{名前|なまえ}を つけてあげよう</p>
     <input class="name-input" id="nm-input" maxlength="8" placeholder="ふでまる">
     <button class="big-btn main" id="nm-ok" style="justify-content:center;margin-top:16px">{決定|けってい}</button>
   </div>
@@ -721,7 +721,7 @@ function showResult() {
   });
 }
 
-// ===== 相棒（筆を もった 子犬 → 龍）=====
+// ===== 相棒（筆を くわえた 黒柴ふうの 子犬 → 龍）。絵は tools/make_kanji_brush_art.py =====
 // 経験値: 正解 +2、ヒントつき +1、字を「覚えた」 +20。レベルは だんだん 上がりにくく なる。
 const XP_OK = 2, XP_HINT = 1, XP_MASTER = 20;
 const EVO_LV = [1, 5, 15, 30, 50];               // この レベルで すがたが かわる（5段階）
