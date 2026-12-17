@@ -144,7 +144,6 @@
   .result-stamp { font-size: 20px; margin: 8px 0; }
   /* 相棒・マップ・バトル */
   .partner-card { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--card); border: none; border-radius: 20px; padding: 8px 14px; box-shadow: 0 4px 0 var(--line); margin: 4px 0 10px; text-align: left; }
-  .partner-card img { width: 112px; height: 112px; object-fit: contain; flex: none; }
   .pc-name { font-size: 22px; font-weight: bold; }
   .pc-lv { font-size: 15px; color: var(--sub); margin-top: 2px; }
   .xpbar { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
@@ -163,11 +162,22 @@
   .hpbar { height: 10px; background: #eadfcd; border-radius: 5px; overflow: hidden; }
   .hpbar > div { height: 100%; background: var(--bad); transition: width .35s; }
   .arena { position: relative; height: min(78vw, 340px); background: radial-gradient(ellipse at 50% 80%, #e9e1d0 0 30%, #f4efe3 70%); border-radius: 18px; overflow: hidden; box-shadow: 0 3px 0 var(--line); }
-  .arena .me { position: absolute; left: 0; bottom: 6%; width: 46%; transition: transform .3s; transform: scaleX(-1); }   /* 相棒は 左むきの 絵なので、ボスの ほうへ 向ける */
+  .arena .me { position: absolute; left: 0; bottom: 6%; width: 46%; scale: -1 1; transition: translate .25s ease-out; z-index: 1; }   /* 相棒は 左むきの 絵なので、ボスの ほうへ 向ける */
   .arena .foe { position: absolute; right: 0; bottom: 6%; width: 54%; }
   .arena .foe.hit { animation: shake .35s; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(10px) rotate(3deg); } 75% { transform: translateX(-8px) rotate(-2deg); } }
-  .arena .me.atk { transform: scaleX(-1) translateX(-16px) scale(1.04); }
+  .arena .me.atk { translate: 26px -10px; }
+  /* 相棒の 動き: ふだんは 息を する ように、半龍・龍は 宙に うかぶ */
+  .pt-anim { transform-origin: 50% 100%; animation: pt-breathe 3.2s ease-in-out infinite; }
+  .pt-anim.float { animation: pt-float 4.2s ease-in-out infinite; }
+  @keyframes pt-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+  @keyframes pt-float { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-9px) rotate(1.2deg); } }
+  /* 立ちのぼる 墨の けむり */
+  .wisp { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(40,38,35,.45), rgba(40,38,35,0) 70%); filter: blur(2px); opacity: 0; animation: wisp 3.6s ease-out infinite; pointer-events: none; }
+  @keyframes wisp { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: .8; } 100% { opacity: 0; transform: translate(14px, -90px) scale(2.2); } }
+  .pc-imgbox { position: relative; width: 112px; height: 112px; flex: none; }
+  .pc-imgbox img { width: 100%; height: 100%; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { .pt-anim, .pt-anim.float, .wisp { animation: none; } }
   .shot { position: absolute; left: 30%; top: 45%; font-size: 48px; font-weight: bold; color: #1c1a18; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif; text-shadow: 0 0 8px #fff; transition: transform .45s ease-in, opacity .2s; pointer-events: none; }
   .dmg { position: absolute; right: 20%; top: 18%; font-size: 30px; font-weight: bold; color: var(--bad); animation: up .8s forwards; }
   @keyframes up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
@@ -198,7 +208,7 @@
   <h1 class="logo">{漢字|かんじ}の{部屋|へや}</h1>
   <div class="logo-sub" id="home-grade"></div>
   <div class="medals" id="medals"></div>
-  <button class="partner-card" id="partner-card"><img id="pc-img" alt=""><span style="flex:1"><span class="pc-name" id="pc-name"></span><span class="pc-lv" id="pc-lv" style="display:block"></span><span class="xpbar" style="display:block"><span id="pc-xp" style="display:block"></span></span></span></button>
+  <button class="partner-card" id="partner-card"><span class="pc-imgbox"><img id="pc-img" alt=""><span class="wisp" style="left:62%;top:40%"></span><span class="wisp" style="left:20%;top:55%;animation-delay:1.8s"></span></span><span style="flex:1"><span class="pc-name" id="pc-name"></span><span class="pc-lv" id="pc-lv" style="display:block"></span><span class="xpbar" style="display:block"><span id="pc-xp" style="display:block"></span></span></span></button>
   <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>{今日|きょう}の 10{問|もん}<span class="small" id="daily-sub"></span></span></button>
   <button class="big-btn" id="btn-map"><span class="emoji">🗺️</span><span>{冒険|ぼうけん}マップ<span class="small" id="map-sub"></span></span></button>
   <button class="big-btn" id="btn-free"><span class="emoji">✏️</span><span>{自由|じゆう} {練習|れんしゅう}<span class="small">{学年|がくねん}と {読|よ}み・{書|か}きを {選|えら}ぶ</span></span></button>
@@ -287,7 +297,7 @@
 <!-- バトル -->
 <section class="screen" id="battle">
   <div class="bar"><span style="width:44px"></span><div class="title" id="bt-title"></div><button class="icon-btn" id="bt-skip" aria-label="とばす">⏭</button></div>
-  <div class="arena" id="bt-arena"><img class="me" id="bt-me" alt=""><img class="foe" id="bt-foe" alt=""></div>
+  <div class="arena" id="bt-arena"><span class="wisp" style="left:14%;bottom:30%"></span><span class="wisp" style="left:30%;bottom:40%;animation-delay:1.2s"></span><span class="wisp" style="left:22%;bottom:20%;animation-delay:2.4s"></span><img class="me" id="bt-me" alt=""><img class="foe" id="bt-foe" alt=""></div>
   <div class="bt-boss"><span id="bt-bname"></span><span class="hpbar"><span id="bt-hp" style="display:block;height:100%;background:var(--bad);transition:width .35s"></span></span><span id="bt-hpn"></span></div>
   <div class="bt-msg" id="bt-msg"></div>
   <div class="bt-xp"><span id="bt-lv"></span><span class="xpbar"><span id="bt-xp" style="display:block;height:100%;background:var(--write);transition:width .9s ease-out"></span></span><span id="bt-xpn"></span></div>
@@ -729,6 +739,14 @@ const xpFor = L => Math.round(25 * Math.pow(L - 1, 1.5));   // レベル L に �
 function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
 const stageOf = L => EVO_LV.filter(v => L >= v).length - 1;
 const partnerImg = st => `kanji/img/partner-${st}.webp`;
+const STAGE_NAMES = ['{幼獣|ようじゅう}', '{成獣|せいじゅう}', '{霊獣|れいじゅう}', '{半龍|はんりゅう}', '{龍|りゅう}'];
+const STAGE_NUM = ['{第一形態|だいいちけいたい}', '{第二形態|だいにけいたい}', '{第三形態|だいさんけいたい}', '{第四形態|だいよんけいたい}', '{第五形態|だいごけいたい}'];
+// 相棒の 絵を 出し、形態に あわせて 動かす（半龍・龍は 宙に うかぶ）
+function showPartner(el, st) {
+  el.src = partnerImg(st);
+  el.classList.add('pt-anim');
+  el.classList.toggle('float', st >= 3);
+}
 const BOSS_NAMES = { 1: 'すみだま', 2: 'かみくいむし', 3: 'すずりがに', 4: 'まきものへび', 5: 'すみおに', 6: 'やみがらす' };
 const masteredIn = g => (BY_GRADE[g] || []).filter(e => isMastered(e.k)).length;
 function bossImg(g, left, total) {
@@ -757,9 +775,9 @@ function levelInfo(xp) {
 }
 function renderPartnerCard() {
   const info = levelInfo(state.partner.xp);
-  $('pc-img').src = partnerImg(state.partner.seenStage);
+  showPartner($('pc-img'), state.partner.seenStage);
   $('pc-name').textContent = state.partner.name || 'ふでまる';
-  setF($('pc-lv'), `Lv ${info.L}　{次|つぎ}の レベルまで あと ${info.toNext}`);
+  setF($('pc-lv'), `Lv ${info.L}・${STAGE_NAMES[state.partner.seenStage]}　{次|つぎ}まで あと ${info.toNext}`);
   $('pc-xp').style.width = info.pct + '%';
   const g = state.grade, total = (BY_GRADE[g] || []).length, left = total - masteredIn(g);
   setF($('map-sub'), left > 0 ? `${GRADE_NAMES[g]}の {国|くに}：${BOSS_NAMES[g]} のこり ${left} / ${total}` : `${GRADE_NAMES[g]}の {国|くに}を {取|と}り{戻|もど}した！`);
@@ -767,7 +785,7 @@ function renderPartnerCard() {
 
 // ---- 名前つけ ----
 function openNaming() {
-  $('nm-img').src = partnerImg(state.partner.seenStage);
+  showPartner($('nm-img'), state.partner.seenStage);
   $('nm-input').value = '';
   show('naming');
 }
@@ -781,8 +799,8 @@ $('nm-ok').addEventListener('click', () => {
 // ---- 冒険マップ ----
 function openMap() {
   const info = levelInfo(state.partner.xp);
-  $('mp-img').src = partnerImg(state.partner.seenStage);
-  setF($('mp-text'), `${state.partner.name || 'ふでまる'}　Lv ${info.L}`);
+  showPartner($('mp-img'), state.partner.seenStage);
+  setF($('mp-text'), `${state.partner.name || 'ふでまる'}　Lv ${info.L}・${STAGE_NAMES[state.partner.seenStage]}`);
   const grid = $('mp-grid'); grid.innerHTML = '';
   for (let g = 1; g <= MAX_GRADE; g++) {
     const d = document.createElement('button');
@@ -812,7 +830,7 @@ function startBattle(done) {
   const xpEnd = state.partner.xp, xpStart = xpEnd - (quiz.xpGain || 0);
   battle = { g, total, hits: byG[g] || [], others: newly.filter(k => DATA[k].g !== g), left: total - before, xpStart, xpEnd, done, timers: [], finished: false };
   setF($('bt-title'), `${GRADE_NAMES[g]}の{国|くに}`);
-  $('bt-me').src = partnerImg(state.partner.seenStage);
+  showPartner($('bt-me'), state.partner.seenStage);
   $('bt-foe').src = bossImg(g, battle.left, total);
   $('bt-bname').textContent = BOSS_NAMES[g];
   setHp(battle.left);
@@ -894,14 +912,14 @@ function finishBattle() {
   // 進化した？
   for (let st = state.partner.seenStage; st < s1.stage; st++) {
     const from = st;
-    steps.push(showEvo(`kanji/img/evolve-${from}.mp4`, partnerImg(from + 1), `${state.partner.name || 'ふでまる'}が {進化|しんか}した！`));
+    steps.push(showEvo(`kanji/img/evolve-${from}.mp4`, partnerImg(from + 1), `${state.partner.name || 'ふでまる'}は ${STAGE_NAMES[from + 1]}に {進化|しんか}した！<br>${STAGE_NUM[from + 1]}`));
   }
   state.partner.seenStage = s1.stage;
   save();
   const runSteps = () => {
     const f = steps.shift();
     if (f) f(runSteps);
-    else { $('bt-me').src = partnerImg(state.partner.seenStage); $('bt-next').classList.add('on'); }
+    else { showPartner($('bt-me'), state.partner.seenStage); $('bt-next').classList.add('on'); }
   };
   runSteps();
 }
@@ -913,6 +931,8 @@ function showEvo(video, img, msg, intro) {
     setF($('evo-msg'), '');
     const end = () => {
       v.style.display = 'none'; im.style.display = ''; im.src = img;
+      const pm = img.match(/partner-(\d)/);   // 進化した 相棒は 動かす
+      im.className = pm ? 'pt-anim' + (+pm[1] >= 3 ? ' float' : '') : '';
       $('evo-msg').innerHTML = furi(msg.replace(/<br>/g, '\n')).replace(/\n/g, '<br>');
       ok.style.visibility = '';
       speak(plain(msg.replace(/<br>/g, ' ')));

@@ -26,6 +26,15 @@ BOSS_BOX = {
     6: (628, 598, 858, 808),     # やみがらす
 }
 PARTNER_BOX = (88, 196, 822, 972)
+# 進化の 資料（5形態が 横に ならんだ 1まい）から 切り出す 場所。下の 文字（第一形態 など）は 入れない
+SHEET = 'partner-evo-sheet.webp'
+SHEET_BOX = [
+    (14, 398, 222, 642),     # 第一形態（幼獣）
+    (196, 250, 508, 642),    # 第二形態（成獣）
+    (462, 165, 792, 642),    # 第三形態（霊獣）
+    (748, 126, 1044, 642),   # 第四形態（半龍）
+    (1012, 36, 1336, 642),   # 第五形態（龍）
+]
 
 def cutout(img, box, lo=28, hi=95, feather=0.16):
     """box を 切り出し、紙を 透明に、ふちを だ円で ぼかす"""
@@ -108,7 +117,7 @@ def do_boss():
 # ---------- 相棒 ----------
 # いまは 1まいの 絵から 5段階を つくる（大きさと、うしろの 円相・雲・宝珠で 見わける）。
 # 段階ごとの 絵が できたら tools/kanji_src/art/partner-<段階>.webp を おけば そちらを つかう。
-PARTNER_SCALE = [0.72, 0.8, 0.88, 0.95, 1.0]
+PARTNER_SCALE = [0.62, 0.78, 0.88, 0.94, 1.0]
 
 def partner_extras(stage):
     """段階の かざり（筆の 絵）を PNG で つくる。なければ None"""
@@ -136,6 +145,13 @@ def partner_extras(stage):
     return Image.open(p).convert('RGBA')
 
 def do_partner():
+    sheet = os.path.join(SRC, SHEET)
+    if os.path.exists(sheet):   # 進化の 資料が あれば、5形態を そこから 切り出す
+        src = Image.open(sheet).convert('RGB')
+        for st, box in enumerate(SHEET_BOX):
+            im = cutout(src, box, feather=0.1)
+            save(to_square(im, PARTNER_SCALE[st]), f'partner-{st}.webp')
+        return
     base = None
     for st in range(5):
         own = os.path.join(SRC, f'partner-{st}.webp')
