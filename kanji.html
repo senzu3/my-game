@@ -36,6 +36,13 @@
   h1.logo { text-align: center; font-size: 34px; margin: 18px 0 4px; letter-spacing: 2px; }
   .logo-sub { text-align: center; color: var(--sub); margin-bottom: 12px; }
   .medals { text-align: center; font-size: 28px; min-height: 34px; }
+  .store-warn { display: none; background: #fde6e4; color: #8f2a1b; border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.7; margin: 4px 0 8px; }
+  .store-warn.on { display: block; }
+  .store-tbl { width: 100%; font-size: 14px; border-collapse: collapse; margin: 6px 0 10px; }
+  .store-tbl td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .store-tbl td:first-child { color: var(--sub); white-space: nowrap; width: 8.5em; }
+  .store-tbl .ok { color: var(--good); font-weight: bold; } .store-tbl .ng { color: var(--bad); font-weight: bold; }
+  #store-code { width: 100%; height: 70px; font-size: 11px; border-radius: 10px; border: 2px solid var(--line); padding: 6px; }
   .credit { margin-top: auto; padding-top: 24px; font-size: 11px; color: var(--sub); text-align: center; line-height: 1.6; }
   .credit a { color: var(--sub); }
 
@@ -208,6 +215,7 @@
   <h1 class="logo">{漢字|かんじ}の{部屋|へや}</h1>
   <div class="logo-sub" id="home-grade"></div>
   <div class="medals" id="medals"></div>
+  <div class="store-warn" id="store-warn"></div>
   <button class="partner-card" id="partner-card"><span class="pc-imgbox"><img id="pc-img" alt=""><span class="wisp" style="left:62%;top:40%"></span><span class="wisp" style="left:20%;top:55%;animation-delay:1.8s"></span></span><span style="flex:1"><span class="pc-name" id="pc-name"></span><span class="pc-lv" id="pc-lv" style="display:block"></span><span class="xpbar" style="display:block"><span id="pc-xp" style="display:block"></span></span></span></button>
   <button class="big-btn main" id="btn-daily"><span class="emoji">📝</span><span>{今日|きょう}の 10{問|もん}<span class="small" id="daily-sub"></span></span></button>
   <button class="big-btn" id="btn-map"><span class="emoji">🗺️</span><span>{冒険|ぼうけん}マップ<span class="small" id="map-sub"></span></span></button>
@@ -326,7 +334,16 @@
   <div class="setting"><h3>{相棒|あいぼう}の {名前|なまえ}</h3><div class="seg"><input class="name-input" id="set-name" maxlength="8" style="flex:2;font-size:20px;padding:8px"><button id="set-name-ok">{変|か}える</button></div></div>
   <div class="setting"><h3>{読|よ}み{上|あ}げ</h3><div class="seg" id="set-sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
   <div class="setting"><h3>おうちの {人|ひと}へ</h3>
-    <div class="note">{記録|きろく}は この {端末|たんまつ}の ブラウザに {保存|ほぞん}されます。<br>例文の チェックは <a href="kanji/review.html">例文チェック</a> の ページで できます。</div>
+    <div class="note">{記録|きろく}は この {端末|たんまつ}の ブラウザの {中|なか}に {保存|ほぞん}されます。ほかの {端末|たんまつ}や、ほかの {開|ひら}き{方|かた}（ブラウザと ホーム{画面|がめん}の アイコンなど）とは {共有|きょうゆう}されません。</div>
+    <table class="store-tbl" id="store-tbl"></table>
+    <div class="note">{別|べつ}の {端末|たんまつ}に うつすときや、{念|ねん}のための {控|ひか}えには「{記録|きろく}を {書|か}き{出|だ}す」を {使|つか}ってください。</div>
+    <div class="seg" style="margin-top:8px"><button id="store-export">{記録|きろく}を {書|か}き{出|だ}す</button><button id="store-import">{記録|きろく}を {読|よ}み{込|こ}む</button></div>
+    <div id="store-box" style="display:none;margin-top:8px">
+      <textarea id="store-code" spellcheck="false"></textarea>
+      <div class="seg" style="margin-top:6px"><button id="store-copy">コピー</button><button id="store-file">ファイルに {保存|ほぞん}</button><button id="store-apply" style="display:none">この {記録|きろく}を {使|つか}う</button></div>
+      <input type="file" id="store-input" accept=".json,application/json,text/plain" style="display:none">
+    </div>
+    <div class="note">例文の チェックは <a href="kanji/review.html">例文チェック</a> の ページで できます。</div>
     <div class="seg" style="margin-top:10px"><button id="reset" class="danger">{記録|きろく}を {全部|ぜんぶ} {消|け}す</button></div>
   </div>
 </section>
@@ -368,7 +385,28 @@ if (!state.stamps) state.stamps = { total: 0, days: {} };   // まえの きろ�
 // スタンプは 1日 1こまで。まえの きろく（1問 1こ）は、スタンプを おした 日の 数に なおす
 state.stamps.total = Object.keys(state.stamps.days).length;
 for (const d in state.stamps.days) state.stamps.days[d] = 1;
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+// 保存できたか どうかを おぼえておき、できなければ ホームで 知らせる
+let saveOk = true, lastSaveErr = '';
+function save() {
+  try {
+    state.savedAt = Date.now();
+    const json = JSON.stringify(state);
+    localStorage.setItem(STORE_KEY, json);
+    saveOk = localStorage.getItem(STORE_KEY) === json;
+    if (!saveOk) lastSaveErr = 'よみもどせない';
+  } catch (e) { saveOk = false; lastSaveErr = e.name || String(e); }
+}
+const loadedFromStore = (() => { try { return !!localStorage.getItem(STORE_KEY); } catch (e) { return false; } })();
+// ブラウザに「この 記録は 消さないで」と たのむ（たのめる ブラウザだけ）
+let persisted = null;
+async function askPersist() {
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    persisted = await navigator.storage.persisted();
+    if (!persisted) persisted = await navigator.storage.persist();
+  } catch (e) {}
+}
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 // cards['水|r'] = { box, due, wrong, n }  r=よみ w=かき
 
 const card = (k, m) => state.cards[k + '|' + m];
@@ -483,6 +521,9 @@ function goHome() {
   setF($('zukan-sub'), `{覚|おぼ}えた {漢字|かんじ} ${mastered} / ${total}`);
   setF($('stamp-sub'), (state.stamps.days[TODAY] ? '{今日|きょう}の スタンプ もらった！' : '1{問|もん} {解|と}くと {今日|きょう}の スタンプ！') + ` ／ {連続|れんぞく} ${streak()}{日|にち}`);
   renderPartnerCard();
+  const w = $('store-warn');
+  if (!saveOk) setF(w, `⚠ この {開|ひら}き{方|かた}では {記録|きろく}が {保存|ほぞん}できていません（プライベートブラウズや、{保存|ほぞん}が {止|と}められている {設定|せってい}の {可能性|かのうせい}）。おうちの {人|ひと}に {知|し}らせてね。`);
+  w.classList.toggle('on', !saveOk);
   updateSoundButtons();
   show('home');
 }
@@ -1320,12 +1361,82 @@ function openSettings() {
     seg.appendChild(b);
   }
   $('set-name').value = state.partner.name || '';
+  renderStore();
   $('set-sound').querySelectorAll('button').forEach(b => {
     b.classList.toggle('on', (b.dataset.v === '1') === state.sound);
     b.onclick = () => { state.sound = b.dataset.v === '1'; save(); openSettings(); };
   });
   show('settings');
 }
+// ---- 記録の 保存の 状態・書き出し・読み込み ----
+function renderStore() {
+  const nCards = Object.keys(state.cards).length;
+  const solved = Object.values(state.cards).reduce((a, c) => a + (c.n || 0), 0);
+  const mastered = availableGrades().reduce((a, g) => a + masteredIn(g), 0);
+  const at = state.savedAt ? new Date(state.savedAt).toLocaleString('ja-JP') : '—';
+  const rows = [
+    ['{保存|ほぞん}', saveOk ? '<span class="ok">できています</span>' : `<span class="ng">できていません</span>（${esc(lastSaveErr)}）`],
+    ['{最後|さいご}の {保存|ほぞん}', esc(at)],
+    ['{中身|なかみ}', `{解|と}いた {回数|かいすう} ${solved}・{覚|おぼ}えた {字|じ} ${mastered}・スタンプ ${state.stamps.total}・Lv ${levelOf(state.partner.xp)}`],
+    ['{開|ひら}き{方|かた}', isStandalone() ? 'ホーム{画面|がめん}の アイコン' : 'ブラウザ（Safari・Chrome など）'],
+    ['{長期|ちょうき}{保存|ほぞん}', persisted === true ? '<span class="ok">{守|まも}られています</span>' : persisted === false ? 'ブラウザまかせ（しばらく {開|ひら}かないと {消|け}えることが あります）' : '{確認|かくにん}できない ブラウザ'],
+  ];
+  $('store-tbl').innerHTML = rows.map(([k, v]) => `<tr><td>${furi(k)}</td><td>${v.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>')}</td></tr>`).join('');
+  if (!nCards) $('store-tbl').insertAdjacentHTML('beforeend', `<tr><td></td><td>${furi('まだ {記録|きろく}は ありません')}</td></tr>`);
+}
+let storeMode = 'export';
+const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+$('store-export').addEventListener('click', () => {
+  $('store-box').style.display = '';
+  $('store-code').value = exportCode();
+  $('store-code').readOnly = true;
+  $('store-apply').style.display = 'none';
+  $('store-copy').style.display = ''; $('store-file').style.display = '';
+  storeMode = 'export'; setF($('store-file'), 'ファイルに {保存|ほぞん}');
+});
+$('store-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('store-code').value); toast('コピーしました'); }
+  catch (e) { $('store-code').select(); document.execCommand('copy'); toast('コピーしました'); }
+});
+$('store-file').addEventListener('click', () => {
+  if (storeMode === 'import') { $('store-input').click(); return; }
+  const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kanji-no-heya-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('store-import').addEventListener('click', () => {
+  $('store-box').style.display = '';
+  $('store-code').value = ''; $('store-code').readOnly = false;
+  $('store-code').placeholder = '書き出した コードを ここに はり付けるか、下の ボタンで ファイルを えらんでね';
+  $('store-copy').style.display = 'none';
+  storeMode = 'import'; setF($('store-file'), 'ファイルを {選|えら}ぶ');
+  $('store-apply').style.display = '';
+});
+$('store-input').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('store-code').value = await f.text();
+});
+function parseImport(text) {
+  text = text.trim();
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { obj = JSON.parse(decodeURIComponent(escape(atob(text)))); }
+  if (!obj || typeof obj !== 'object' || !obj.cards) throw new Error('記録の 形が ちがいます');
+  return obj;
+}
+$('store-apply').addEventListener('click', () => {
+  let obj;
+  try { obj = parseImport($('store-code').value); } catch (e) { toast('{読|よ}み{込|こ}めませんでした'); return; }
+  const solved = Object.values(obj.cards).reduce((a, c) => a + (c.n || 0), 0);
+  if (!confirm(`いまの 記録を、読み込んだ 記録（解いた回数 ${solved}）に 置きかえます。よろしいですか？`)) return;
+  state = Object.assign(defaultState(), obj);
+  save(); initPartner();
+  toast('{記録|きろく}を {読|よ}み{込|こ}みました');
+  openSettings();
+});
+
 $('reset').addEventListener('click', () => {
   if (!confirm('ほんとうに きろくを ぜんぶ けしますか？（もとに もどせません）')) return;
   const g = state.grade;
@@ -1341,6 +1452,8 @@ $('reset').addEventListener('click', () => {
   if (!availableGrades().length) { document.body.insertAdjacentHTML('beforeend', `<p class="loading">${furi('データを {読|よ}み{込|こ}めませんでした')}</p>`); return; }
   if (!BY_GRADE[state.grade]) state.grade = availableGrades().slice(-1)[0];
   initPartner();
+  save();   // 保存できるか ここで たしかめる
+  await askPersist();
   if (!state.partner.name) openNaming(); else goHome();
 })();
 
